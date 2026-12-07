@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tier GueuseList Maker — Création pas à pas</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chargement de html2canvas pour l'exportation en image -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Police Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        darkbg: '#0f1115',
+                        darkcard: '#181b21',
+                        darkborder: '#2a2f3a',
+                        darkhover: '#222630'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Styles personnalisés pour les animations et le drag & drop */
+        body {
+            background-color: #0f1115;
+            color: #f3f4f6;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Animation d'apparition du mot actuel */
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.85) translateY(10px);
+            }
+            70% {
+                transform: scale(1.03) translateY(-2px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* Effet de validation finale après la mini-roulette */
+        @keyframes rouletteSnap {
+            0% {
+                transform: scale(0.92);
+                filter: brightness(1.35);
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.7), 0 10px 25px rgba(99, 102, 241, 0.35);
+            }
+            60% {
+                transform: scale(1.05);
+                filter: brightness(1.1);
+            }
+            100% {
+                transform: scale(1);
+                filter: brightness(1);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+            }
+        }
+
+        /* Balancement pendulaire fluide quand la carte est tenue */
+        @keyframes cardSwing {
+            0%, 100% {
+                transform: scale(1.2) rotate(-3.8deg);
+            }
+            50% {
+                transform: scale(1.2) rotate(3.8deg);
+            }
+        }
+
+        /* Retour fluide à la taille initiale lors de la dépose */
+        @keyframes cardSettle {
+            0% {
+                transform: scale(1.16) rotate(2deg);
+            }
+            65% {
+                transform: scale(0.97) rotate(-0.8deg);
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        .animate-pop-in {
+            animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .animate-roulette-snap {
+            animation: rouletteSnap 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .animate-card-settle {
+            animation: cardSettle 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Carte fantôme flottante tenue par le curseur ou le doigt */
+        .floating-drag-ghost {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            margin: 0;
+            transform-origin: top center;
+            box-shadow: 0 20px 38px rgba(0, 0, 0, 0.65), 0 0 0 2px rgba(129, 140, 248, 0.75);
+            background: linear-gradient(180deg, #353c4e 0%, #242936 100%) !important;
+        }
+
+        .floating-drag-ghost-inner {
+            animation: cardSwing 0.55s ease-in-out infinite;
+            transform-origin: top center;
+        }
+
+        /* Conteneur de défilement vertical pour la mini-roulette */
+        .roulette-viewport {
+            overflow: hidden;
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .roulette-word-rolling {
+            filter: blur(0.6px);
+            opacity: 0.9;
+            transition: transform 0.045s linear;
+        }
+
+        /* Styles pour les éléments déplaçables (cartes de mots) */
+        .word-card {
+            user-select: none;
+            touch-action: none;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+        }
+
+        .word-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        .word-card.dragging {
+            opacity: 0.22;
+            transform: scale(0.95);
+        }
+
+        /* Infobulle au survol d'une carte image */
+        .image-card-wrapper {
+            position: relative;
+        }
+
+        .image-hover-tooltip {
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%) translateY(4px);
+            background: rgba(15, 17, 21, 0.96);
+            color: #f9fafb;
+            border: 1px solid rgba(99, 102, 241, 0.55);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            max-width: 220px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.16s ease, transform 0.16s ease;
+            z-index: 40;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+        }
+
+        .image-card-wrapper:hover .image-hover-tooltip {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .word-card.dragging .image-hover-tooltip,
+        .floating-drag-ghost .image-hover-tooltip {
+            display: none !important;
+        }
+
+        /* Surbrillance des zones de dépôt au survol */
+        .drop-zone {
+            transition: background-color 0.2s ease, box-shadow 0.2s ease;
+            min-height: 76px;
+        }
+
+        .drop-zone.drag-over {
+            background-color: rgba(99, 102, 241, 0.18) !important;
+            box-shadow: inset 0 0 0 2px #6366f1;
+        }
+
+        /* Scrollbar personnalisée discrète */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f1115;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2a2f3a;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3f4656;
+        }
+
+        /* Sélecteur de couleur propre */
+        input[type="color"] {
+            -webkit-appearance: none;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            cursor: pointer;
+            background: transparent;
+            padding: 0;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+        input[type="color"]::-webkit-color-swatch {
+            border: 2px solid rgba(255,255,255,0.15);
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Barre de navigation supérieure -->
+    <header class="border-b border-darkborder bg-darkcard/80 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                    <!-- Logo chèvre stylisé -->
+                    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 6C6.5 3.5 4 3 3 3.5c.8 1.3 1.5 2.7 2 4.2"/>
+                        <path d="M16 6c1.5-2.5 4-3 5-2.5-.8 1.3-1.5 2.7-2 4.2"/>
+                        <path d="M6.5 8.5L3.5 10l2.5 2"/>
+                        <path d="M17.5 8.5L20.5 10l-2.5 2"/>
+                        <path d="M7.5 8.5h9l-1.2 8.2a3.3 3.3 0 0 1-6.6 0L7.5 8.5z"/>
+                        <path d="M10.5 19.5L12 22l1.5-2.5"/>
+                        <circle cx="10" cy="12" r="0.8" fill="currentColor" stroke="none"/>
+                        <circle cx="14" cy="12" r="0.8" fill="currentColor" stroke="none"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg tracking-tight text-white">Tier GueuseList <span class="text-indigo-400">Maker</span></h1>
+                    <p class="text-[11px] sm:text-xs text-gray-400">Produit avec le soutien de Netflox et Gueuse &amp; Co</p>
+                </div>
+            </div>
+
+            <!-- Actions en haut à droite (Discord + actions en cours de partie) -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <a href="https://discord.gg/WfQKPRQuMx" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-[#5865F2] hover:bg-[#4752C4] text-white text-xs sm:text-sm font-semibold shadow-lg shadow-[#5865F2]/25 hover:shadow-[#5865F2]/40 transition transform hover:-translate-y-0.5 flex items-center gap-1.5 shrink-0">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+                    </svg>
+                    <span>Rejoindre le Discord</span>
+                </a>
+
+                <!-- Bouton retour configuration (visible uniquement pendant le jeu) -->
+                <div id="header-actions" class="hidden flex items-center gap-2 sm:gap-3">
+                    <button id="btn-export-img" type="button" class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                        <span>Exporter PNG</span>
+                    </button>
+                    <button id="btn-back-config" type="button" class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-darkhover hover:bg-gray-700 text-gray-200 border border-darkborder text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <span>Configurer</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notification Toast (remplace alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ========================================================= -->
+    <!-- ÉCRAN 1 : CONFIGURATION / ACCUEIL                         -->
+    <!-- ========================================================= -->
+    <main id="setup-screen" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8">
+        <div class="mb-8 text-center sm:text-left">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Préparez votre Tier List</h2>
+            <p class="text-gray-400 mt-1.5 text-sm sm:text-base">Ajoutez vos éléments (espaces et accents pris en charge), personnalisez vos rangs et classez chaque élément un par un.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Colonne de gauche : Liste des mots (Importation ou Saisie directe) -->
+            <section class="lg:col-span-7 bg-darkcard border border-darkborder rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-400 text-xs font-bold flex items-center justify-center">1</span>
+                        Liste des éléments à classer
+                    </h3>
+                    <span id="word-count-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                        0 élément
+                    </span>
+                </div>
+
+                <!-- Onglets / Choix du mode d'entrée -->
+                <div class="grid grid-cols-3 gap-1.5 p-1 bg-darkbg rounded-xl border border-darkborder mb-4">
+                    <button type="button" id="tab-manual" class="py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow transition flex items-center justify-center gap-1.5">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                        </svg>
+                        <span>Saisie directe</span>
+                    </button>
+                    <button type="button" id="tab-import" class="py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold text-gray-400 hover:text-white transition flex items-center justify-center gap-1.5">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                        </svg>
+                        <span>Importer un .txt</span>
+                    </button>
+                    <button type="button" id="tab-images" class="py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold text-gray-400 hover:text-white transition flex items-center justify-center gap-1.5">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        <span>Images</span>
+                    </button>
+                </div>
+
+                <!-- Zone d'importation de fichier .txt (visible quand l'onglet importer est actif ou glisser-déposer) -->
+                <div id="import-box" class="hidden mb-4">
+                    <label for="file-input" id="drop-file-zone" class="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-darkborder hover:border-indigo-500 rounded-xl cursor-pointer bg-darkbg/60 hover:bg-indigo-500/5 transition p-4 text-center">
+                        <svg class="w-8 h-8 text-indigo-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        <p class="text-sm font-medium text-gray-200">Cliquez pour choisir un fichier <span class="text-indigo-400 font-semibold">.txt</span> ou glissez-le ici</p>
+                        <p class="text-xs text-gray-400 mt-1">1 ligne = 1 élément • Encodage UTF-8 (accents et espaces préservés)</p>
+                        <input id="file-input" type="file" accept=".txt,text/plain" class="hidden">
+                    </label>
+                    <div id="file-info-bar" class="hidden mt-2 px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center justify-between">
+                        <span id="file-name-display" class="truncate font-medium">fichier.txt</span>
+                        <button type="button" id="btn-clear-words" class="text-emerald-200 hover:text-white underline ml-2">Vider</button>
+                    </div>
+                </div>
+
+                <!-- Zone de texte principale (prévisualisation + édition directe) -->
+                <div id="text-input-container" class="flex-1 flex flex-col">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="words-textarea" class="text-xs font-medium text-gray-400">
+                            Un mot ou expression par ligne :
+                        </label>
+                        <div class="flex gap-2">
+                            <button type="button" id="btn-load-example" class="text-xs text-indigo-400 hover:text-indigo-300 transition">
+                                Charger un exemple
+                            </button>
+                            <span class="text-gray-600">•</span>
+                            <button type="button" id="btn-clear-textarea" class="text-xs text-gray-400 hover:text-red-400 transition">
+                                Effacer tout
+                            </button>
+                        </div>
+                    </div>
+                    <textarea 
+                        id="words-textarea" 
+                        rows="10"
+                        placeholder="Exemple :&#10;Crème brûlée&#10;Éclair au chocolat&#10;Tarte Tatin&#10;Mille-feuille&#10;Paris-Brest&#10;Profiteroles"
+                        class="w-full flex-1 bg-darkbg border border-darkborder focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl p-3.5 text-sm text-gray-100 placeholder-gray-600 outline-none transition resize-y leading-relaxed"
+                    ></textarea>
+                </div>
+
+                <!-- Zone d'importation multiple d'images (visible quand l'onglet Images est actif) -->
+                <div id="images-input-container" class="hidden flex-1 flex flex-col">
+                    <div id="drop-images-zone" class="flex flex-col items-center justify-center w-full border-2 border-dashed border-darkborder hover:border-indigo-500 rounded-xl bg-darkbg/60 hover:bg-indigo-500/5 transition p-4 text-center">
+                        <svg class="w-8 h-8 text-indigo-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        <p class="text-sm font-medium text-gray-200 mb-2.5">Importez des fichiers ou un <span class="text-indigo-400 font-semibold">dossier complet</span> (glisser-déposer pris en charge)</p>
+                        <div class="flex flex-wrap items-center justify-center gap-2">
+                            <label for="images-file-input" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer transition shadow">
+                                Choisir des images
+                            </label>
+                            <label for="images-folder-input" class="px-3.5 py-1.5 rounded-lg bg-darkcard hover:bg-darkhover text-indigo-300 border border-indigo-500/40 text-xs font-semibold cursor-pointer transition flex items-center gap-1.5">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+                                </svg>
+                                <span>Importer un dossier</span>
+                            </label>
+                        </div>
+                        <p class="text-[11px] text-gray-400 mt-2">Recadrage carré automatique • Cliquez sur le nom sous chaque image pour le renommer</p>
+                        <input id="images-file-input" type="file" accept="image/*" multiple class="hidden">
+                        <input id="images-folder-input" type="file" webkitdirectory directory multiple class="hidden">
+                    </div>
+
+                    <div class="flex items-center justify-between mt-3 mb-2">
+                        <span class="text-xs font-medium text-gray-400">Aperçu & noms des images (modifiables) :</span>
+                        <button type="button" id="btn-clear-images" class="text-xs text-gray-400 hover:text-red-400 transition">
+                            Tout supprimer
+                        </button>
+                    </div>
+
+                    <div id="images-preview-grid" class="flex-1 min-h-[160px] max-h-80 overflow-y-auto bg-darkbg border border-darkborder rounded-xl p-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 content-start">
+                        <p id="images-empty-hint" class="col-span-full text-xs text-gray-500 italic text-center py-10">
+                            Aucune image importée pour l'instant.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Colonne de droite : Configuration des rangs et options -->
+            <section class="lg:col-span-5 flex flex-col gap-6">
+                
+                <!-- Bloc : Configuration des lignes du tableau (Rangs) -->
+                <div class="bg-darkcard border border-darkborder rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-400 text-xs font-bold flex items-center justify-center">2</span>
+                            Lignes de la Tier List
+                        </h3>
+                        <span class="text-xs text-gray-400">Couleur & Intitulé</span>
+                    </div>
+
+                    <!-- Conteneur dynamique des champs texte pour les rangs -->
+                    <div id="tiers-config-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                        <!-- Généré dynamiquement par JS -->
+                    </div>
+
+                    <!-- Petit bouton pour rajouter un champ texte = création d'une case supplémentaire -->
+                    <button 
+                        type="button" 
+                        id="btn-add-tier" 
+                        class="mt-3.5 w-full py-2.5 px-4 rounded-xl border border-dashed border-indigo-500/50 hover:border-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 text-sm font-semibold transition flex items-center justify-center gap-2"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        <span>Ajouter un rang supplémentaire</span>
+                    </button>
+                </div>
+
+                <!-- Bloc : Options et Lancement -->
+                <div class="bg-darkcard border border-darkborder rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col gap-5">
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-400 text-xs font-bold flex items-center justify-center">3</span>
+                        Options & Démarrage
+                    </h3>
+
+                    <!-- Nom de la Tier List (affiché en en-tête et dans le PNG final) -->
+                    <div>
+                        <label for="setup-tierlist-title" class="block text-xs font-semibold text-gray-300 mb-1.5">
+                            Nom de la Tier List
+                        </label>
+                        <input 
+                            type="text" 
+                            id="setup-tierlist-title" 
+                            value="Ma Tier List" 
+                            placeholder="Ex : Meilleures pâtisseries françaises..."
+                            class="w-full bg-darkbg border border-darkborder focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 outline-none transition"
+                        >
+                    </div>
+
+                    <!-- Case à cocher : Ordre aléatoire -->
+                    <label for="checkbox-random" class="flex items-start gap-3.5 p-3.5 rounded-xl bg-darkbg border border-darkborder hover:border-gray-600 cursor-pointer transition select-none">
+                        <div class="relative flex items-center mt-0.5">
+                            <input 
+                                type="checkbox" 
+                                id="checkbox-random" 
+                                checked
+                                class="w-5 h-5 rounded-md border-gray-600 bg-darkcard text-indigo-600 focus:ring-indigo-500 focus:ring-offset-darkbg cursor-pointer"
+                            >
+                        </div>
+                        <div class="flex-1">
+                            <span class="block text-sm font-semibold text-white">Ranger aléatoirement les mots</span>
+                            <span class="block text-xs text-gray-400 mt-0.5">Mélange l'ordre d'apparition des mots. Décochez pour garder l'ordre exact de votre liste.</span>
+                        </div>
+                    </label>
+
+                    <!-- Bouton pour lancer la tier list -->
+                    <button 
+                        type="button" 
+                        id="btn-start-tierlist" 
+                        class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-base shadow-lg shadow-indigo-600/30 hover:shadow-indigo-500/40 transform hover:-translate-y-0.5 active:translate-y-0 transition flex items-center justify-center gap-2.5"
+                    >
+                        <span>Lancer la Tier List</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                        </svg>
+                    </button>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- ÉCRAN 2 : TABLEAU TIER LIST & APPARITION 1 PAR 1          -->
+    <!-- ========================================================= -->
+    <main id="game-screen" class="hidden flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-6 flex flex-col gap-6">
+        
+        <!-- Tableau principal de la Tier List -->
+        <div id="tierlist-board-wrapper" class="bg-darkcard border border-darkborder rounded-2xl overflow-hidden shadow-2xl">
+            <!-- Titre personnalisable de la Tier List (utile pour l'export PNG) -->
+            <div class="bg-darkcard px-4 py-3 border-b border-darkborder flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+                    <input 
+                        type="text" 
+                        id="tierlist-title-input" 
+                        value="Ma Tier List" 
+                        aria-label="Titre de la Tier List"
+                        class="bg-transparent text-white font-extrabold text-lg sm:text-xl focus:outline-none focus:bg-darkbg px-2 py-1 rounded-lg border border-transparent focus:border-darkborder transition w-full sm:w-auto"
+                    >
+                </div>
+                <div class="text-xs text-gray-400 flex items-center gap-2 px-2">
+                    <span class="inline-block w-2 h-2 rounded-full bg-indigo-500"></span>
+                    <span>Cliquez sur le crayon d'un rang pour le renommer • Glissez les mots librement</span>
+                </div>
+            </div>
+
+            <!-- Lignes du tableau générées dynamiquement -->
+            <div id="tier-rows-container" class="divide-y divide-darkborder bg-[#12141a]">
+                <!-- Chaque ligne sera injectée ici -->
+            </div>
+        </div>
+
+        <!-- Zone inférieure : Apparition 1 par 1 + Bouton Suivant -->
+        <section id="staging-panel" class="bg-darkcard border border-darkborder rounded-2xl p-5 sm:p-6 shadow-xl">
+            
+            <!-- En-tête de progression -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-3">
+                    <span id="progress-badge" class="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-xs sm:text-sm font-bold">
+                        Mot 1 / 10
+                    </span>
+                    <span id="staging-instruction" class="text-xs sm:text-sm text-gray-400">
+                        Placez ce mot dans le tableau ci-dessus, puis cliquez sur <strong class="text-white">Suivant</strong>.
+                    </span>
+                </div>
+
+                <!-- Barre de progression visuelle -->
+                <div class="w-full sm:w-48 h-2 bg-darkbg rounded-full overflow-hidden border border-darkborder">
+                    <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-300" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- Zone centrale d'apparition du mot unique + Bouton Suivant -->
+            <div id="active-word-stage" class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-darkbg/90 border border-darkborder rounded-xl p-4 sm:p-5">
+                
+                <!-- Emplacement du mot actuel (Zone de dépôt aussi si on veut remettre le mot en attente) -->
+                <div class="flex-1 w-full flex flex-col items-center sm:items-start">
+                    <span class="text-[11px] uppercase tracking-wider font-semibold text-gray-500 mb-2">Élément à classer</span>
+                    
+                    <div id="current-word-slot" class="drop-zone w-full sm:w-auto min-w-[240px] min-h-[64px] rounded-xl border-2 border-dashed border-darkborder/80 bg-darkcard/40 p-2.5 flex items-center justify-center">
+                        <!-- La carte du mot actuel apparaît ici -->
+                    </div>
+                </div>
+
+                <!-- Bouton Suivant & Raccourci rapide -->
+                <div class="flex flex-col sm:items-end gap-2 w-full sm:w-auto">
+                    <div class="flex flex-col xs:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
+                        <button 
+                            type="button" 
+                            id="btn-stash-word" 
+                            title="Mettre le mot actuel de côté dans l'inventaire"
+                            class="px-4 py-3.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-40 disabled:pointer-events-none text-amber-300 border border-amber-500/35 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-1.5"
+                        >
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/>
+                            </svg>
+                            <span>Mettre de côté</span>
+                        </button>
+
+                        <button 
+                            type="button" 
+                            id="btn-next-word" 
+                            class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:bg-gray-800 disabled:text-gray-500 disabled:border-gray-700 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2 border border-indigo-400/30"
+                        >
+                            <span id="btn-next-label">Suivant</span>
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <p id="next-hint" class="text-xs text-amber-400/90 text-center sm:text-right">
+                        Glissez le mot dans une ligne, dans l'inventaire ou cliquez sur un rang
+                    </p>
+                </div>
+            </div>
+
+            <!-- État terminé (affiché quand tous les mots ont été présentés) -->
+            <div id="completed-banner" class="hidden flex-col sm:flex-row items-center justify-between gap-4 bg-gradient-to-r from-emerald-950/60 via-darkbg to-indigo-950/60 border border-emerald-500/30 rounded-xl p-5">
+                <div class="flex items-center gap-3.5 text-center sm:text-left">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0 mx-auto sm:mx-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="text-base sm:text-lg font-bold text-white">Tous les mots ont été révélés !</h4>
+                        <p class="text-xs sm:text-sm text-gray-300 mt-0.5">Vous pouvez continuer à déplacer librement n'importe quel mot d'une ligne à une autre.</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-2.5 shrink-0">
+                    <button type="button" id="btn-restart-same" class="px-4 py-2.5 rounded-xl bg-darkcard hover:bg-darkhover text-gray-200 border border-darkborder text-xs sm:text-sm font-semibold transition">
+                        Recommencer
+                    </button>
+                    <button type="button" id="btn-export-img-2" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-emerald-600/25 transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                        <span>Télécharger l'image</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Zone Inventaire en attente (mots mis de côté) -->
+            <div class="mt-4 pt-4 border-t border-darkborder/80">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                        </svg>
+                        <span class="text-xs sm:text-sm font-bold text-gray-200">Inventaire en attente (mots mis de côté)</span>
+                        <span id="inventory-count-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                            0
+                        </span>
+                    </div>
+                    <span class="text-[11px] text-gray-400">Glissez ici les mots sur lesquels vous hésitez pour les classer plus tard</span>
+                </div>
+                <div id="inventory-drop-zone" class="drop-zone w-full min-h-[68px] rounded-xl border border-dashed border-amber-500/35 bg-darkbg/70 p-2.5 flex flex-wrap items-center gap-2.5">
+                    <span id="inventory-empty-placeholder" class="text-xs text-gray-500 italic px-2 select-none pointer-events-none">
+                        Aucun mot mis de côté pour le moment...
+                    </span>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- SCRIPT JAVASCRIPT COMPLET                                 -->
+    <!-- ========================================================= -->
+    <script>
+        /**
+         * État global de l'application GueusList Maker
+         */
+        const AppState = {
+            // Mode de source actif : 'text' (saisie directe / .txt) ou 'images'
+            inputMode: 'text',
+            // Liste des images importées en configuration : { id: string, name: string, src: string }
+            importedImages: [],
+            // Rangs configurés par défaut (couleurs vives classiques de Tier List)
+            tiers: [
+                { id: 'tier-1', label: 'S', color: '#ff7f7f' },
+                { id: 'tier-2', label: 'A', color: '#ffbf7f' },
+                { id: 'tier-3', label: 'B', color: '#ffdf7f' },
+                { id: 'tier-4', label: 'C', color: '#ffff7f' },
+                { id: 'tier-5', label: 'D', color: '#bfff7f' }
+            ],
+            // Palette de couleurs pour les nouveaux rangs ajoutés
+            extraColors: ['#7fff7f', '#7fffff', '#7fbfff', '#7f7fff', '#ff7fff', '#ff7fbf', '#cbd5e1'],
+            // Liste complète des objets éléments : { id: string, text: string, imageSrc?: string }
+            wordsQueue: [],
+            // Index du mot en cours de présentation (0 à wordsQueue.length - 1)
+            currentIndex: 0,
+            // ID de l'élément actuellement glissé (drag & drop)
+            draggedWordId: null,
+            // Indique si tous les mots ont été révélés
+            isCompleted: false,
+            // Verrou pendant l'animation courte de mini-roulette
+            isRolling: false,
+            // Référence vers la carte flottante tenue en main
+            activeDragGhost: null
+        };
+
+        // Références DOM principales
+        const DOM = {
+            setupScreen: document.getElementById('setup-screen'),
+            gameScreen: document.getElementById('game-screen'),
+            headerActions: document.getElementById('header-actions'),
+            
+            // Onglets & Importation
+            tabManual: document.getElementById('tab-manual'),
+            tabImport: document.getElementById('tab-import'),
+            tabImages: document.getElementById('tab-images'),
+            importBox: document.getElementById('import-box'),
+            textInputContainer: document.getElementById('text-input-container'),
+            imagesInputContainer: document.getElementById('images-input-container'),
+            dropFileZone: document.getElementById('drop-file-zone'),
+            fileInput: document.getElementById('file-input'),
+            fileInfoBar: document.getElementById('file-info-bar'),
+            fileNameDisplay: document.getElementById('file-name-display'),
+            btnClearWords: document.getElementById('btn-clear-words'),
+            dropImagesZone: document.getElementById('drop-images-zone'),
+            imagesFileInput: document.getElementById('images-file-input'),
+            imagesFolderInput: document.getElementById('images-folder-input'),
+            imagesPreviewGrid: document.getElementById('images-preview-grid'),
+            imagesEmptyHint: document.getElementById('images-empty-hint'),
+            btnClearImages: document.getElementById('btn-clear-images'),
+            
+            // Saisie de mots
+            wordsTextarea: document.getElementById('words-textarea'),
+            wordCountBadge: document.getElementById('word-count-badge'),
+            btnLoadExample: document.getElementById('btn-load-example'),
+            btnClearTextarea: document.getElementById('btn-clear-textarea'),
+            
+            // Configuration des rangs
+            tiersConfigList: document.getElementById('tiers-config-list'),
+            btnAddTier: document.getElementById('btn-add-tier'),
+            setupTierlistTitle: document.getElementById('setup-tierlist-title'),
+            checkboxRandom: document.getElementById('checkbox-random'),
+            btnStartTierlist: document.getElementById('btn-start-tierlist'),
+            
+            // Écran de jeu
+            tierlistBoardWrapper: document.getElementById('tierlist-board-wrapper'),
+            tierlistTitleInput: document.getElementById('tierlist-title-input'),
+            tierRowsContainer: document.getElementById('tier-rows-container'),
+            progressBadge: document.getElementById('progress-badge'),
+            progressBarFill: document.getElementById('progress-bar-fill'),
+            stagingInstruction: document.getElementById('staging-instruction'),
+            activeWordStage: document.getElementById('active-word-stage'),
+            currentWordSlot: document.getElementById('current-word-slot'),
+            btnStashWord: document.getElementById('btn-stash-word'),
+            btnNextWord: document.getElementById('btn-next-word'),
+            btnNextLabel: document.getElementById('btn-next-label'),
+            nextHint: document.getElementById('next-hint'),
+            completedBanner: document.getElementById('completed-banner'),
+            inventoryDropZone: document.getElementById('inventory-drop-zone'),
+            inventoryEmptyPlaceholder: document.getElementById('inventory-empty-placeholder'),
+            inventoryCountBadge: document.getElementById('inventory-count-badge'),
+            
+            // Actions secondaires
+            btnBackConfig: document.getElementById('btn-back-config'),
+            btnRestartSame: document.getElementById('btn-restart-same'),
+            btnExportImg: document.getElementById('btn-export-img'),
+            btnExportImg2: document.getElementById('btn-export-img-2')
+        };
+
+        /* ========================================================= */
+        /* 1. FONCTIONS UTILITAIRES & CONFIGURATION                  */
+        /* ========================================================= */
+
+        /**
+         * Affiche une notification temporaire discrète en bas à droite
+         */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const colorMap = {
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                error: 'bg-red-950/95 border-red-500/50 text-red-200',
+                info: 'bg-darkcard/95 border-indigo-500/50 text-indigo-200'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-medium shadow-xl backdrop-blur-md transition-all duration-300 ${colorMap[type] || colorMap.info}`;
+            toast.textContent = message;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 250);
+            }, 2800);
+        }
+
+        /**
+         * Affiche la grille d'aperçu des images importées sur l'écran d'accueil avec édition directe du nom
+         */
+        function renderImportedImagesPreview() {
+            DOM.imagesPreviewGrid.innerHTML = '';
+
+            if (AppState.importedImages.length === 0) {
+                DOM.imagesPreviewGrid.appendChild(DOM.imagesEmptyHint);
+                DOM.imagesEmptyHint.classList.remove('hidden');
+                return;
+            }
+
+            AppState.importedImages.forEach((imgObj, index) => {
+                const item = document.createElement('div');
+                item.className = 'group relative rounded-xl overflow-hidden border border-darkborder hover:border-indigo-500/50 bg-darkcard shadow flex flex-col transition';
+
+                item.innerHTML = `
+                    <div class="relative aspect-square w-full overflow-hidden bg-darkbg">
+                        <img src="${imgObj.src}" alt="${escapeHTML(imgObj.name)}" class="w-full h-full object-cover">
+                        <button type="button" title="Retirer cette image" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600/90 hover:bg-red-500 text-white flex items-center justify-center opacity-85 sm:opacity-0 sm:group-hover:opacity-100 transition text-xs font-bold shadow">
+                            ×
+                        </button>
+                    </div>
+                    <div class="p-1.5 bg-darkcard border-t border-darkborder/70">
+                        <input
+                            type="text"
+                            value="${escapeHTML(imgObj.name)}"
+                            aria-label="Nom de l'image"
+                            title="Cliquez pour modifier le nom affiché au survol"
+                            class="w-full bg-darkbg/80 focus:bg-darkbg text-[11px] font-medium text-gray-200 focus:text-white px-2 py-1 rounded-md border border-transparent focus:border-indigo-500 outline-none transition truncate"
+                        >
+                    </div>
+                `;
+
+                const nameInput = item.querySelector('input');
+                nameInput.addEventListener('input', (e) => {
+                    imgObj.name = e.target.value;
+                });
+                nameInput.addEventListener('blur', (e) => {
+                    const cleaned = e.target.value.trim();
+                    if (!cleaned) {
+                        imgObj.name = `Image ${index + 1}`;
+                        e.target.value = imgObj.name;
+                    } else {
+                        imgObj.name = cleaned;
+                    }
+                });
+
+                item.querySelector('button').addEventListener('click', () => {
+                    AppState.importedImages.splice(index, 1);
+                    renderImportedImagesPreview();
+                    updateWordCountBadge();
+                });
+
+                DOM.imagesPreviewGrid.appendChild(item);
+            });
+        }
+
+        /**
+         * Extrait récursivement tous les fichiers image lorsqu'un dossier est glissé-déposé
+         */
+        async function extractImageFilesFromDataTransfer(dataTransfer) {
+            const collectedFiles = [];
+
+            async function traverseEntry(entry) {
+                if (!entry) return;
+                if (entry.isFile) {
+                    await new Promise((resolve) => {
+                        entry.file((file) => {
+                            if (file.type && file.type.startsWith('image/')) {
+                                collectedFiles.push(file);
+                            }
+                            resolve();
+                        }, () => resolve());
+                    });
+                } else if (entry.isDirectory) {
+                    const reader = entry.createReader();
+                    const readBatch = () => new Promise((resolve) => {
+                        reader.readEntries(async (entries) => {
+                            if (!entries || entries.length === 0) {
+                                resolve();
+                                return;
+                            }
+                            for (const child of entries) {
+                                await traverseEntry(child);
+                            }
+                            await readBatch();
+                            resolve();
+                        }, () => resolve());
+                    });
+                    await readBatch();
+                }
+            }
+
+            if (dataTransfer.items && dataTransfer.items.length > 0) {
+                for (const item of Array.from(dataTransfer.items)) {
+                    const entry = item.webkitGetAsEntry ? item.webkitGetAsEntry() : null;
+                    if (entry) {
+                        await traverseEntry(entry);
+                    } else if (item.kind === 'file') {
+                        const f = item.getAsFile();
+                        if (f && f.type.startsWith('image/')) collectedFiles.push(f);
+                    }
+                }
+            } else if (dataTransfer.files) {
+                for (const f of Array.from(dataTransfer.files)) {
+                    if (f.type.startsWith('image/')) collectedFiles.push(f);
+                }
+            }
+
+            return collectedFiles;
+        }
+
+        /**
+         * Échappe les caractères spéciaux HTML tout en préservant les espaces et accents
+         */
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        /**
+         * Calcule la couleur de texte optimale (noir ou blanc) selon la luminosité d'un fond hexadécimal
+         */
+        function getContrastTextColor(hexColor) {
+            const hex = (hexColor || '#ffffff').replace('#', '');
+            const r = parseInt(hex.substring(0, 2), 16) || 0;
+            const g = parseInt(hex.substring(2, 4), 16) || 0;
+            const b = parseInt(hex.substring(4, 6), 16) || 0;
+            const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+            return yiq >= 145 ? '#111827' : '#ffffff';
+        }
+
+        /**
+         * Extrait la liste des mots depuis la zone de texte (1 ligne = 1 mot, espaces et accents conservés)
+         */
+        function parseWordsFromTextarea() {
+            const rawText = DOM.wordsTextarea.value || '';
+            return rawText
+                .split(/\r?\n/)
+                .map(line => line.trim())
+                .filter(line => line.length > 0);
+        }
+
+        /**
+         * Lit un fichier .txt en UTF-8 pour préserver intégralement les accents et espaces
+         */
+        function handleFileUpload(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const content = e.target.result || '';
+                DOM.wordsTextarea.value = content;
+                DOM.fileNameDisplay.textContent = file.name;
+                DOM.fileInfoBar.classList.remove('hidden');
+                updateWordCountBadge();
+                showToast(`Fichier "${file.name}" importé avec succès !`, 'success');
+            };
+            reader.onerror = () => {
+                showToast("Impossible de lire le fichier texte.", 'error');
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        /**
+         * Affiche et met à jour la liste des champs texte des rangs sur l'écran d'accueil
+         */
+        function renderTiersConfig() {
+            DOM.tiersConfigList.innerHTML = '';
+
+            AppState.tiers.forEach((tier, index) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-2.5 bg-darkbg border border-darkborder rounded-xl p-2 transition hover:border-gray-600';
+
+                const colorInput = document.createElement('input');
+                colorInput.type = 'color';
+                colorInput.value = tier.color;
+                colorInput.title = 'Couleur du rang';
+                colorInput.addEventListener('input', (e) => {
+                    tier.color = e.target.value;
+                });
+
+                const textInput = document.createElement('input');
+                textInput.type = 'text';
+                textInput.value = tier.label;
+                textInput.placeholder = `Intitulé du rang ${index + 1}`;
+                textInput.className = 'flex-1 bg-transparent text-sm font-semibold text-white placeholder-gray-500 px-2 py-1.5 outline-none rounded-lg focus:bg-darkcard';
+                textInput.addEventListener('input', (e) => {
+                    tier.label = e.target.value;
+                });
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.type = 'button';
+                deleteBtn.title = 'Supprimer ce rang';
+                deleteBtn.className = 'p-1.5 rounded-lg text-gray-400 hover:text-red-400 hover:bg-red-500/10 transition disabled:opacity-30 disabled:pointer-events-none';
+                deleteBtn.disabled = AppState.tiers.length <= 1;
+                deleteBtn.innerHTML = `
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                `;
+                deleteBtn.addEventListener('click', () => {
+                    if (AppState.tiers.length <= 1) return;
+                    AppState.tiers.splice(index, 1);
+                    renderTiersConfig();
+                });
+
+                row.appendChild(colorInput);
+                row.appendChild(textInput);
+                row.appendChild(deleteBtn);
+                DOM.tiersConfigList.appendChild(row);
+            });
+        }
+
+        /**
+         * Met à jour le badge indiquant le nombre d'éléments détectés (mots ou images)
+         */
+        function updateWordCountBadge() {
+            const count = AppState.inputMode === 'images'
+                ? AppState.importedImages.length
+                : parseWordsFromTextarea().length;
+            const unit = AppState.inputMode === 'images'
+                ? (count > 1 ? 'images' : 'image')
+                : (count > 1 ? 'éléments' : 'élément');
+            DOM.wordCountBadge.textContent = `${count} ${unit}`;
+        }
+
+        /**
+         * Recadre automatiquement une image importée au format carré standard (240x240)
+         * pour une ergonomie homogène et des performances fluides
+         */
+        function cropImageToStandardSquare(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const targetSize = 240;
+                        const canvas = document.createElement('canvas');
+                        canvas.width = targetSize;
+                        canvas.height = targetSize;
+                        const ctx = canvas.getContext('2d');
+
+                        const minSide = Math.min(img.width, img.height);
+                        const sx = (img.width - minSide) / 2;
+                        const sy = (img.height - minSide) / 2;
+
+                        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize);
+                        const cleanName = file.name.replace(/\.[^/.]+$/, '') || file.name;
+                        resolve({
+                            id: `img-cfg-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                            name: cleanName,
+                            src: canvas.toDataURL('image/webp', 0.9)
+                        });
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        /**
+         * Traite un lot d'images importées par sélection ou glisser-déposer
+         */
+        async function handleImageFilesUpload(fileList) {
+            const files = Array.from(fileList || []).filter(f => f.type && f.type.startsWith('image/'));
+            if (files.length === 0) {
+                showToast("Veuillez sélectionner des fichiers image valides.", 'error');
+                return;
+            }
+
+            try {
+                const croppedItems = await Promise.all(files.map(cropImageToStandardSquare));
+                AppState.importedImages.push(...croppedItems);
+                renderImportedImagesPreview();
+                updateWordCountBadge();
+                showToast(`${croppedItems.length} ${croppedItems.length > 1 ? 'images ajoutées' : 'image ajoutée'} !`, 'success');
+            } catch (err) {
+                console.error(err);
+                showToast("Erreur lors du chargement d'une image.", 'error');
+            }
+        }
+
+        /**
+         * Ajoute un nouveau champ texte = création d'une case supplémentaire pour le tableau Tier List
+         */
+        function addNewTierField() {
+            const nextIndex = AppState.tiers.length;
+            const color = AppState.extraColors[nextIndex % AppState.extraColors.length];
+            const defaultNames = ['S', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+            const suggestedLabel = defaultNames[nextIndex] || `Rang ${nextIndex + 1}`;
+
+            AppState.tiers.push({
+                id: `tier-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                label: suggestedLabel,
+                color: color
+            });
+
+            renderTiersConfig();
+            DOM.tiersConfigList.scrollTop = DOM.tiersConfigList.scrollHeight;
+            const inputs = DOM.tiersConfigList.querySelectorAll('input[type="text"]');
+            if (inputs.length > 0) {
+                inputs[inputs.length - 1].focus();
+                inputs[inputs.length - 1].select();
+            }
+        }
+
+        /**
+         * Mélange un tableau sur place selon l'algorithme de Fisher-Yates
+         */
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        /* ========================================================= */
+        /* 2. LOGIQUE DU TABLEAU TIER LIST & DRAG AND DROP           */
+        /* ========================================================= */
+
+        /**
+         * Configure une zone de dépôt (ligne du tableau ou emplacement d'attente)
+         */
+        function setupDropZone(zoneElement) {
+            zoneElement.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+                zoneElement.classList.add('drag-over');
+            });
+
+            zoneElement.addEventListener('dragleave', (e) => {
+                if (!zoneElement.contains(e.relatedTarget)) {
+                    zoneElement.classList.remove('drag-over');
+                }
+            });
+
+            zoneElement.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zoneElement.classList.remove('drag-over');
+
+                const wordId = e.dataTransfer.getData('text/plain') || AppState.draggedWordId;
+                if (!wordId) return;
+
+                const card = document.getElementById(wordId);
+                if (!card) return;
+
+                // Empêche d'empiler plusieurs mots dans la case "Élément à classer"
+                if (zoneElement === DOM.currentWordSlot && DOM.currentWordSlot.children.length > 0 && !DOM.currentWordSlot.contains(card)) {
+                    showToast("Un mot est déjà en attente de classement.", 'info');
+                    return;
+                }
+
+                zoneElement.appendChild(card);
+                onBoardStateChanged();
+            });
+        }
+
+        /**
+         * Permet d'éditer en direct le nom d'une catégorie directement dans le tableau
+         */
+        function startInlineTierRename(tier, idx, labelBox, labelTextSpan) {
+            if (labelBox.querySelector('input')) return;
+
+            const currentLabel = (tier.label || '').trim() || `Rang ${idx + 1}`;
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = currentLabel;
+            input.className = 'w-full bg-black/25 text-center font-extrabold text-sm sm:text-base px-2 py-1 rounded-lg border border-current/40 outline-none';
+            input.style.color = getContrastTextColor(tier.color);
+
+            // Empêche le clic dans l'input de déclencher le placement rapide du mot
+            input.addEventListener('click', (e) => e.stopPropagation());
+
+            const commitRename = () => {
+                const newVal = input.value.trim() || `Rang ${idx + 1}`;
+                tier.label = newVal;
+                labelTextSpan.textContent = newVal;
+                labelBox.title = `Cliquer pour placer le mot en attente dans "${newVal}" (double-clic ou crayon pour renommer)`;
+                input.remove();
+                labelTextSpan.classList.remove('hidden');
+                // Synchronise aussi la liste de configuration
+                renderTiersConfig();
+            };
+
+            input.addEventListener('blur', commitRename);
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    input.blur();
+                } else if (e.key === 'Escape') {
+                    input.value = currentLabel;
+                    input.blur();
+                }
+            });
+
+            labelTextSpan.classList.add('hidden');
+            labelBox.appendChild(input);
+            input.focus();
+            input.select();
+        }
+
+        /**
+         * Construit les lignes du tableau Tier List selon les rangs configurés
+         */
+        function buildTierListBoard() {
+            DOM.tierRowsContainer.innerHTML = '';
+
+            AppState.tiers.forEach((tier, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex flex-col sm:flex-row items-stretch min-h-[82px]';
+
+                // Case d'intitulé à gauche (clic simple = placer mot actif, crayon / double-clic = renommer)
+                const labelBox = document.createElement('div');
+                const labelText = (tier.label || '').trim() || `Rang ${idx + 1}`;
+                labelBox.className = 'group relative sm:w-32 md:w-40 shrink-0 p-3 flex items-center justify-center text-center font-extrabold text-sm sm:text-base break-words select-none cursor-pointer transition hover:brightness-105';
+                labelBox.style.backgroundColor = tier.color;
+                labelBox.style.color = getContrastTextColor(tier.color);
+                labelBox.title = `Cliquer pour placer le mot en attente dans "${labelText}" (double-clic ou crayon pour renommer)`;
+
+                const labelTextSpan = document.createElement('span');
+                labelTextSpan.className = 'px-2';
+                labelTextSpan.textContent = labelText;
+                labelBox.appendChild(labelTextSpan);
+
+                // Petit bouton crayon discret pour renommer la catégorie à tout moment
+                const editBtn = document.createElement('button');
+                editBtn.type = 'button';
+                editBtn.title = 'Renommer cette catégorie';
+                editBtn.className = 'tier-edit-btn absolute top-1.5 right-1.5 p-1 rounded-md bg-black/15 hover:bg-black/30 opacity-75 sm:opacity-0 sm:group-hover:opacity-100 transition';
+                editBtn.innerHTML = `
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                    </svg>
+                `;
+                editBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    startInlineTierRename(tier, idx, labelBox, labelTextSpan);
+                });
+                labelBox.appendChild(editBtn);
+
+                labelBox.addEventListener('dblclick', (e) => {
+                    e.stopPropagation();
+                    startInlineTierRename(tier, idx, labelBox, labelTextSpan);
+                });
+
+                // Zone de dépôt des mots à droite
+                const dropZone = document.createElement('div');
+                dropZone.className = 'drop-zone flex-1 p-2.5 sm:p-3 flex flex-wrap items-center content-center gap-2.5 bg-[#151820]';
+                dropZone.dataset.tierId = tier.id;
+                setupDropZone(dropZone);
+
+                // Raccourci : un clic sur l'intitulé coloré déplace directement le mot en attente dans cette ligne
+                labelBox.addEventListener('click', () => {
+                    if (AppState.isRolling || labelBox.querySelector('input')) return;
+                    const pendingCard = DOM.currentWordSlot.querySelector('.word-card');
+                    if (pendingCard) {
+                        dropZone.appendChild(pendingCard);
+                        pendingCard.classList.remove('animate-card-settle');
+                        void pendingCard.offsetWidth;
+                        pendingCard.classList.add('animate-card-settle');
+                        onBoardStateChanged();
+                    }
+                });
+
+                row.appendChild(labelBox);
+                row.appendChild(dropZone);
+                DOM.tierRowsContainer.appendChild(row);
+            });
+
+            // Configure la case d'attente et l'inventaire comme zones de dépôt valides
+            setupDropZone(DOM.currentWordSlot);
+            setupDropZone(DOM.inventoryDropZone);
+        }
+
+        /**
+         * Démarre la session de Tier List après validation de la configuration
+         */
+        function startTierList() {
+            let preparedWords = [];
+
+            if (AppState.inputMode === 'images') {
+                if (AppState.importedImages.length === 0) {
+                    showToast("Veuillez importer au moins une image avant de lancer.", 'error');
+                    return;
+                }
+                preparedWords = AppState.importedImages.map((img, index) => ({
+                    id: `word-item-${index}-${Date.now()}`,
+                    text: img.name,
+                    imageSrc: img.src
+                }));
+            } else {
+                const rawWords = parseWordsFromTextarea();
+                if (rawWords.length === 0) {
+                    showToast("Veuillez saisir ou importer au moins un mot avant de lancer.", 'error');
+                    DOM.wordsTextarea.focus();
+                    return;
+                }
+                preparedWords = rawWords.map((text, index) => ({
+                    id: `word-item-${index}-${Date.now()}`,
+                    text: text
+                }));
+            }
+
+            if (AppState.tiers.length === 0) {
+                showToast("Veuillez conserver au moins un rang dans le tableau.", 'error');
+                return;
+            }
+
+            // Synchronise le nom choisi à l'accueil vers l'en-tête du tableau
+            const chosenTitle = (DOM.setupTierlistTitle.value || '').trim() || 'Ma Tier List';
+            DOM.tierlistTitleInput.value = chosenTitle;
+
+            // Mélange aléatoire si la case est cochée
+            if (DOM.checkboxRandom.checked) {
+                preparedWords = shuffleArray(preparedWords);
+            }
+
+            AppState.wordsQueue = preparedWords;
+            AppState.currentIndex = 0;
+            AppState.isCompleted = false;
+            AppState.isRolling = false;
+
+            // Réinitialisation de l'inventaire en attente
+            DOM.inventoryDropZone.querySelectorAll('.word-card').forEach(c => c.remove());
+            updateInventoryUI();
+
+            // Réinitialisation visuelle de l'écran de jeu
+            DOM.completedBanner.classList.add('hidden');
+            DOM.completedBanner.classList.remove('flex');
+            DOM.activeWordStage.classList.remove('hidden');
+            DOM.stagingInstruction.innerHTML = `Placez ce mot dans le tableau ou mettez-le de côté, puis cliquez sur <strong class="text-white">Suivant</strong>.`;
+
+            buildTierListBoard();
+
+            // Bascule d'écran
+            DOM.setupScreen.classList.add('hidden');
+            DOM.gameScreen.classList.remove('hidden');
+            DOM.headerActions.classList.remove('hidden');
+
+            // Fait apparaître le premier mot avec la mini-roulette
+            showWordAtIndex(0);
+        }
+
+        /**
+         * Met à jour le compteur et le texte d'aide de l'inventaire en attente
+         */
+        function updateInventoryUI() {
+            const count = DOM.inventoryDropZone.querySelectorAll('.word-card').length;
+            DOM.inventoryCountBadge.textContent = String(count);
+            if (count > 0) {
+                DOM.inventoryEmptyPlaceholder.classList.add('hidden');
+            } else {
+                DOM.inventoryEmptyPlaceholder.classList.remove('hidden');
+            }
+        }
+
+        /**
+         * Déplace rapidement le mot actif dans l'inventaire en attente
+         */
+        function handleStashCurrentWord() {
+            if (AppState.isRolling || AppState.isCompleted) return;
+            const pendingCard = DOM.currentWordSlot.querySelector('.word-card');
+            if (!pendingCard) return;
+
+            DOM.inventoryDropZone.appendChild(pendingCard);
+            pendingCard.classList.remove('animate-card-settle');
+            void pendingCard.offsetWidth;
+            pendingCard.classList.add('animate-card-settle');
+            onBoardStateChanged();
+        }
+
+        /**
+         * Crée et met à jour la carte flottante agrandie avec balancement pendant le maintien (souris ou tactile)
+         */
+        function createFloatingDragGhost(sourceCard, clientX, clientY) {
+            removeFloatingDragGhost();
+
+            const rect = sourceCard.getBoundingClientRect();
+            const wrapper = document.createElement('div');
+            wrapper.className = 'floating-drag-ghost rounded-xl';
+            wrapper.style.width = `${rect.width}px`;
+            wrapper.style.left = `${clientX - rect.width / 2}px`;
+            wrapper.style.top = `${clientY - rect.height / 2}px`;
+
+            const clone = sourceCard.cloneNode(true);
+            clone.removeAttribute('id');
+            clone.classList.remove('dragging', 'animate-pop-in', 'animate-roulette-snap', 'animate-card-settle');
+            clone.classList.add('floating-drag-ghost-inner');
+            clone.style.width = '100%';
+            clone.style.opacity = '1';
+
+            wrapper.appendChild(clone);
+            document.body.appendChild(wrapper);
+
+            AppState.activeDragGhost = {
+                wrapper,
+                clone,
+                width: rect.width,
+                height: rect.height,
+                lastX: clientX,
+                inertiaAngle: 0
+            };
+        }
+
+        function moveFloatingDragGhost(clientX, clientY) {
+            const ghost = AppState.activeDragGhost;
+            if (!ghost) return;
+
+            const dx = clientX - ghost.lastX;
+            ghost.lastX = clientX;
+            // Légère inclinaison supplémentaire réactive au mouvement horizontal
+            ghost.inertiaAngle = Math.max(-6, Math.min(6, ghost.inertiaAngle * 0.75 + dx * 0.22));
+
+            ghost.wrapper.style.left = `${clientX - ghost.width / 2}px`;
+            ghost.wrapper.style.top = `${clientY - ghost.height / 2}px`;
+            ghost.wrapper.style.transform = `rotate(${ghost.inertiaAngle.toFixed(2)}deg)`;
+        }
+
+        function removeFloatingDragGhost() {
+            if (AppState.activeDragGhost && AppState.activeDragGhost.wrapper) {
+                AppState.activeDragGhost.wrapper.remove();
+            }
+            AppState.activeDragGhost = null;
+        }
+
+        // Image transparente 1x1 pour masquer l'aperçu natif fade du navigateur pendant le drag souris
+        const emptyDragImage = new Image();
+        emptyDragImage.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+        /**
+         * Crée une carte visuelle pour un mot ou une image (compatible glisser-déposer souris et tactile)
+         */
+        function createWordCard(wordObj, animateInitial = true) {
+            const card = document.createElement('div');
+            card.id = wordObj.id;
+            card.draggable = true;
+
+            if (wordObj.imageSrc) {
+                card.className = `word-card image-card-wrapper ${animateInitial ? 'animate-pop-in' : ''} w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-darkcard border-2 border-gray-600/70 hover:border-indigo-400 shadow-md cursor-grab active:cursor-grabbing shrink-0 select-none`;
+                card.innerHTML = `
+                    <img src="${wordObj.imageSrc}" alt="${escapeHTML(wordObj.text)}" draggable="false" class="w-full h-full object-cover rounded-[10px] pointer-events-none">
+                    <span class="image-hover-tooltip">${escapeHTML(wordObj.text)}</span>
+                `;
+            } else {
+                card.className = `word-card ${animateInitial ? 'animate-pop-in' : ''} px-3.5 py-2 rounded-xl bg-gradient-to-b from-[#282d39] to-[#1f232d] hover:from-[#303644] hover:to-[#252a36] border border-gray-600/60 text-white font-semibold text-sm shadow-md cursor-grab active:cursor-grabbing flex items-center gap-2`;
+                
+                // Icône discrète de poignée de déplacement
+                card.innerHTML = `
+                    <svg class="w-3.5 h-3.5 text-gray-400 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M7 2a2 2 0 1 0 .001 4.001A2 2 0 0 0 7 2zm0 6a2 2 0 1 0 .001 4.001A2 2 0 0 0 7 8zm0 6a2 2 0 1 0 .001 4.001A2 2 0 0 0 7 14zm6-8a2 2 0 1 0-.001-4.001A2 2 0 0 0 13 6zm0 2a2 2 0 1 0 .001 4.001A2 2 0 0 0 13 8zm0 6a2 2 0 1 0 .001 4.001A2 2 0 0 0 13 14z"/>
+                    </svg>
+                    <span class="word-label whitespace-pre-wrap break-words leading-snug">${escapeHTML(wordObj.text)}</span>
+                `;
+            }
+
+            // Événements Drag & Drop Souris avec fantôme agrandi & balançant
+            card.addEventListener('dragstart', (e) => {
+                if (AppState.isRolling && DOM.currentWordSlot.contains(card)) {
+                    e.preventDefault();
+                    return;
+                }
+                AppState.draggedWordId = wordObj.id;
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', wordObj.id);
+                if (emptyDragImage.complete) {
+                    e.dataTransfer.setDragImage(emptyDragImage, 0, 0);
+                }
+
+                createFloatingDragGhost(card, e.clientX, e.clientY);
+                requestAnimationFrame(() => card.classList.add('dragging'));
+            });
+
+            card.addEventListener('drag', (e) => {
+                if (e.clientX === 0 && e.clientY === 0) return;
+                moveFloatingDragGhost(e.clientX, e.clientY);
+            });
+
+            card.addEventListener('dragend', () => {
+                AppState.draggedWordId = null;
+                removeFloatingDragGhost();
+                card.classList.remove('dragging');
+                card.classList.remove('animate-card-settle');
+                void card.offsetWidth;
+                card.classList.add('animate-card-settle');
+                document.querySelectorAll('.drop-zone').forEach(z => z.classList.remove('drag-over'));
+            });
+
+            // Support Tactile (Mobile / Tablette) pour déplacer les mots au doigt avec le même effet
+            enableTouchDrag(card);
+
+            return card;
+        }
+
+        /**
+         * Support complet du glisser-déposer tactile (Touch Events) avec agrandissement et balancement
+         */
+        function enableTouchDrag(card) {
+            let isDraggingTouch = false;
+
+            card.addEventListener('touchstart', (e) => {
+                if (e.touches.length !== 1) return;
+                if (AppState.isRolling && DOM.currentWordSlot.contains(card)) return;
+
+                isDraggingTouch = true;
+                const touch = e.touches[0];
+                createFloatingDragGhost(card, touch.clientX, touch.clientY);
+                card.classList.add('dragging');
+            }, { passive: true });
+
+            card.addEventListener('touchmove', (e) => {
+                if (!isDraggingTouch) return;
+                e.preventDefault(); // Empêche le scroll pendant le déplacement d'une carte
+                const touch = e.touches[0];
+                moveFloatingDragGhost(touch.clientX, touch.clientY);
+
+                // Détecte la zone de dépôt sous le doigt
+                document.querySelectorAll('.drop-zone').forEach(z => z.classList.remove('drag-over'));
+                const elemBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+                const dropZone = elemBelow ? elemBelow.closest('.drop-zone') : null;
+                if (dropZone) {
+                    dropZone.classList.add('drag-over');
+                }
+            }, { passive: false });
+
+            card.addEventListener('touchend', (e) => {
+                if (!isDraggingTouch) return;
+                isDraggingTouch = false;
+                removeFloatingDragGhost();
+                card.classList.remove('dragging');
+                card.classList.remove('animate-card-settle');
+                void card.offsetWidth;
+                card.classList.add('animate-card-settle');
+
+                document.querySelectorAll('.drop-zone').forEach(z => z.classList.remove('drag-over'));
+
+                const touch = e.changedTouches[0];
+                const elemBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+                const dropZone = elemBelow ? elemBelow.closest('.drop-zone') : null;
+
+                if (dropZone) {
+                    if (dropZone === DOM.currentWordSlot && DOM.currentWordSlot.children.length > 0 && !DOM.currentWordSlot.contains(card)) {
+                        return;
+                    }
+                    dropZone.appendChild(card);
+                    onBoardStateChanged();
+                }
+            });
+        }
+
+        /**
+         * Fait apparaître le mot correspondant à l'index donné avec une mini-roulette très rapide (~380ms)
+         */
+        function showWordAtIndex(index) {
+            const total = AppState.wordsQueue.length;
+            if (index >= total) {
+                finishTierListFlow();
+                return;
+            }
+
+            const targetWordObj = AppState.wordsQueue[index];
+            DOM.currentWordSlot.innerHTML = '';
+
+            // Mise à jour immédiate de la barre de progression et du bouton
+            DOM.progressBadge.textContent = `Mot ${index + 1} / ${total}`;
+            const percent = Math.round((index / total) * 100);
+            DOM.progressBarFill.style.width = `${percent}%`;
+            DOM.btnNextLabel.textContent = (index === total - 1) ? 'Terminer' : 'Suivant';
+
+            // Verrouille brièvement le bouton Suivant pendant la mini-roulette
+            AppState.isRolling = true;
+            DOM.btnNextWord.disabled = true;
+            DOM.btnStashWord.disabled = true;
+            DOM.nextHint.textContent = "Tirage en cours...";
+            DOM.nextHint.className = "text-xs text-indigo-400 text-center sm:text-right font-medium";
+
+            // Création de la carte support pour la roulette
+            const card = createWordCard(targetWordObj, false);
+            card.draggable = false;
+            DOM.currentWordSlot.appendChild(card);
+
+            const isImageMode = Boolean(targetWordObj.imageSrc);
+            const labelSpan = card.querySelector('.word-label');
+            const imgElem = card.querySelector('img');
+            const tooltipSpan = card.querySelector('.image-hover-tooltip');
+            if (labelSpan) labelSpan.classList.add('roulette-viewport');
+
+            // Pool de candidats pour le défilement ultra-rapide
+            const steps = [32, 36, 42, 50, 62, 78, 95]; // Total = ~395ms avec décélération
+            let stepIdx = 0;
+
+            const runRouletteStep = () => {
+                if (stepIdx < steps.length) {
+                    const randomCandidate = AppState.wordsQueue[Math.floor(Math.random() * AppState.wordsQueue.length)];
+                    if (isImageMode && imgElem) {
+                        imgElem.src = randomCandidate.imageSrc;
+                        imgElem.style.filter = 'blur(1px)';
+                        imgElem.style.transform = `scale(${stepIdx % 2 === 0 ? '0.94' : '1.04'})`;
+                        if (tooltipSpan) tooltipSpan.textContent = randomCandidate.text;
+                    } else if (labelSpan) {
+                        labelSpan.textContent = randomCandidate.text;
+                        labelSpan.classList.add('roulette-word-rolling');
+                        labelSpan.style.transform = `translateY(${stepIdx % 2 === 0 ? '-4px' : '4px'})`;
+                    }
+
+                    const delay = steps[stepIdx];
+                    stepIdx++;
+                    setTimeout(runRouletteStep, delay);
+                } else {
+                    // Arrêt net sur le vrai élément avec effet pop/surbrillance
+                    if (isImageMode && imgElem) {
+                        imgElem.src = targetWordObj.imageSrc;
+                        imgElem.style.filter = 'none';
+                        imgElem.style.transform = 'scale(1)';
+                        if (tooltipSpan) tooltipSpan.textContent = targetWordObj.text;
+                    } else if (labelSpan) {
+                        labelSpan.textContent = targetWordObj.text;
+                        labelSpan.classList.remove('roulette-word-rolling');
+                        labelSpan.style.transform = 'translateY(0)';
+                    }
+                    card.draggable = true;
+                    card.classList.add('animate-roulette-snap');
+                    AppState.isRolling = false;
+                    onBoardStateChanged();
+                }
+            };
+
+            // Si un seul élément au total dans la liste, affiche directement avec snap
+            if (AppState.wordsQueue.length <= 1) {
+                card.draggable = true;
+                card.classList.add('animate-roulette-snap');
+                AppState.isRolling = false;
+                onBoardStateChanged();
+            } else {
+                runRouletteStep();
+            }
+        }
+
+        /**
+         * Vérifie si le mot actuel a bien été posé (tableau ou inventaire) pour activer le bouton "Suivant"
+         */
+        function onBoardStateChanged() {
+            updateInventoryUI();
+
+            if (AppState.isCompleted || AppState.isRolling) return;
+
+            const isWordStillInStaging = DOM.currentWordSlot.querySelector('.word-card') !== null;
+
+            if (isWordStillInStaging) {
+                // Tant que le mot n'est pas rangé dans une ligne ou mis de côté, le bouton Suivant attend
+                DOM.btnNextWord.disabled = true;
+                DOM.btnStashWord.disabled = false;
+                DOM.nextHint.textContent = "Glissez le mot dans un rang, dans l'inventaire ou cliquez sur un intitulé";
+                DOM.nextHint.className = "text-xs text-amber-400/90 text-center sm:text-right";
+                DOM.currentWordSlot.classList.add('border-indigo-500/50');
+            } else {
+                // Le mot a été rangé ou mis de côté ! On déverrouille le bouton "Suivant"
+                DOM.btnNextWord.disabled = false;
+                DOM.btnStashWord.disabled = true;
+                DOM.nextHint.textContent = "Mot placé ! Cliquez sur Suivant pour révéler le prochain.";
+                DOM.nextHint.className = "text-xs text-emerald-400 text-center sm:text-right font-medium";
+                DOM.currentWordSlot.classList.remove('border-indigo-500/50');
+            }
+        }
+
+        /**
+         * Passe au mot suivant lors du clic sur "Suivant"
+         */
+        function handleNextWordClick() {
+            if (AppState.isRolling) return;
+
+            // Sécurité : s'assurer que le mot courant est bien placé dans le tableau ou mis de côté
+            if (DOM.currentWordSlot.querySelector('.word-card') !== null) {
+                showToast("Placez d'abord le mot actuel dans un rang ou dans l'inventaire.", 'info');
+                return;
+            }
+
+            AppState.currentIndex++;
+            if (AppState.currentIndex < AppState.wordsQueue.length) {
+                showWordAtIndex(AppState.currentIndex);
+            } else {
+                finishTierListFlow();
+            }
+        }
+
+        /**
+         * Affiche l'écran de fin tout en laissant le tableau 100% éditable
+         */
+        function finishTierListFlow() {
+            AppState.isCompleted = true;
+            const total = AppState.wordsQueue.length;
+            DOM.progressBadge.textContent = `Terminé (${total} / ${total})`;
+            DOM.progressBarFill.style.width = '100%';
+            DOM.stagingInstruction.innerHTML = `Classement terminé ! Vous pouvez toujours <strong class="text-white">déplacer les mots</strong> librement.`;
+
+            DOM.activeWordStage.classList.add('hidden');
+            DOM.completedBanner.classList.remove('hidden');
+            DOM.completedBanner.classList.add('flex');
+        }
+
+        /**
+         * Exporte le tableau de la Tier List en image PNG haute qualité (avec son titre)
+         */
+        async function exportTierListAsImage() {
+            if (typeof html2canvas === 'undefined') {
+                showToast("Module d'exportation indisponible hors ligne.", 'error');
+                return;
+            }
+
+            showToast("Génération de l'image en cours...", 'info');
+
+            // Prépare un rendu propre : remplace temporairement l'input titre par un bloc texte net et masque les icônes crayon
+            const titleInput = DOM.tierlistTitleInput;
+            const cleanTitleText = (titleInput.value || '').trim() || 'Ma Tier List';
+            const titleDisplay = document.createElement('div');
+            titleDisplay.className = 'text-white font-extrabold text-xl sm:text-2xl px-2 py-1 tracking-tight';
+            titleDisplay.textContent = cleanTitleText;
+
+            const headerHint = DOM.tierlistBoardWrapper.querySelector('.border-b > div:last-child');
+            const editBtns = DOM.tierlistBoardWrapper.querySelectorAll('.tier-edit-btn');
+
+            titleInput.classList.add('hidden');
+            titleInput.parentNode.insertBefore(titleDisplay, titleInput);
+            if (headerHint) headerHint.classList.add('hidden');
+            editBtns.forEach(btn => btn.classList.add('hidden'));
+
+            try {
+                const canvas = await html2canvas(DOM.tierlistBoardWrapper, {
+                    backgroundColor: '#12141a',
+                    scale: 2,
+                    useCORS: true
+                });
+
+                const link = document.createElement('a');
+                const titleSlug = cleanTitleText
+                    .toLowerCase()
+                    .replace(/[^a-z0-9àâäéèêëïîôöùûüç]+/gi, '-')
+                    .replace(/^-|-$/g, '') || 'tier-list';
+                link.download = `${titleSlug}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast("Image téléchargée avec succès !", 'success');
+            } catch (err) {
+                console.error(err);
+                showToast("Impossible de générer l'image.", 'error');
+            } finally {
+                titleDisplay.remove();
+                titleInput.classList.remove('hidden');
+                if (headerHint) headerHint.classList.remove('hidden');
+                editBtns.forEach(btn => btn.classList.remove('hidden'));
+            }
+        }
+
+        /* ========================================================= */
+        /* 3. ÉVÉNEMENTS & INITIALISATION                            */
+        /* ========================================================= */
+
+        const activeTabClass = 'py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow transition flex items-center justify-center gap-1.5';
+        const inactiveTabClass = 'py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold text-gray-400 hover:text-white transition flex items-center justify-center gap-1.5';
+
+        // Bascule onglet Saisie directe / Importer .txt / Images
+        DOM.tabManual.addEventListener('click', () => {
+            AppState.inputMode = 'text';
+            DOM.tabManual.className = activeTabClass;
+            DOM.tabImport.className = inactiveTabClass;
+            DOM.tabImages.className = inactiveTabClass;
+            DOM.importBox.classList.add('hidden');
+            DOM.imagesInputContainer.classList.add('hidden');
+            DOM.textInputContainer.classList.remove('hidden');
+            updateWordCountBadge();
+            DOM.wordsTextarea.focus();
+        });
+
+        DOM.tabImport.addEventListener('click', () => {
+            AppState.inputMode = 'text';
+            DOM.tabImport.className = activeTabClass;
+            DOM.tabManual.className = inactiveTabClass;
+            DOM.tabImages.className = inactiveTabClass;
+            DOM.imagesInputContainer.classList.add('hidden');
+            DOM.textInputContainer.classList.remove('hidden');
+            DOM.importBox.classList.remove('hidden');
+            updateWordCountBadge();
+        });
+
+        DOM.tabImages.addEventListener('click', () => {
+            AppState.inputMode = 'images';
+            DOM.tabImages.className = activeTabClass;
+            DOM.tabManual.className = inactiveTabClass;
+            DOM.tabImport.className = inactiveTabClass;
+            DOM.importBox.classList.add('hidden');
+            DOM.textInputContainer.classList.add('hidden');
+            DOM.imagesInputContainer.classList.remove('hidden');
+            renderImportedImagesPreview();
+            updateWordCountBadge();
+        });
+
+        // Gestion de l'importation multiple d'images et de dossiers (Sélecteurs + Glisser-déposer)
+        DOM.imagesFileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                handleImageFilesUpload(e.target.files);
+                DOM.imagesFileInput.value = '';
+            }
+        });
+
+        DOM.imagesFolderInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                handleImageFilesUpload(e.target.files);
+                DOM.imagesFolderInput.value = '';
+            }
+        });
+
+        DOM.dropImagesZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            DOM.dropImagesZone.classList.add('border-indigo-500', 'bg-indigo-500/10');
+        });
+
+        DOM.dropImagesZone.addEventListener('dragleave', () => {
+            DOM.dropImagesZone.classList.remove('border-indigo-500', 'bg-indigo-500/10');
+        });
+
+        DOM.dropImagesZone.addEventListener('drop', async (e) => {
+            e.preventDefault();
+            DOM.dropImagesZone.classList.remove('border-indigo-500', 'bg-indigo-500/10');
+            const extractedImages = await extractImageFilesFromDataTransfer(e.dataTransfer);
+            if (extractedImages.length > 0) {
+                handleImageFilesUpload(extractedImages);
+            } else {
+                showToast("Aucune image trouvée dans les éléments déposés.", 'error');
+            }
+        });
+
+        DOM.btnClearImages.addEventListener('click', () => {
+            AppState.importedImages = [];
+            DOM.imagesFileInput.value = '';
+            DOM.imagesFolderInput.value = '';
+            renderImportedImagesPreview();
+            updateWordCountBadge();
+        });
+
+        // Gestion de l'importation de fichier .txt (Sélecteur + Glisser-déposer)
+        DOM.fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                handleFileUpload(e.target.files[0]);
+            }
+        });
+
+        DOM.dropFileZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            DOM.dropFileZone.classList.add('border-indigo-500', 'bg-indigo-500/10');
+        });
+
+        DOM.dropFileZone.addEventListener('dragleave', () => {
+            DOM.dropFileZone.classList.remove('border-indigo-500', 'bg-indigo-500/10');
+        });
+
+        DOM.dropFileZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            DOM.dropFileZone.classList.remove('border-indigo-500', 'bg-indigo-500/10');
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                handleFileUpload(e.dataTransfer.files[0]);
+            }
+        });
+
+        // Mise à jour en direct du compteur de mots
+        DOM.wordsTextarea.addEventListener('input', updateWordCountBadge);
+
+        // Charger une liste d'exemple (avec espaces et accents)
+        DOM.btnLoadExample.addEventListener('click', () => {
+            DOM.wordsTextarea.value = [
+                "Crème brûlée",
+                "Éclair au chocolat",
+                "Tarte Tatin",
+                "Mille-feuille",
+                "Paris-Brest",
+                "Macaron framboise",
+                "Île flottante",
+                "Cannelé bordelais"
+            ].join('\n');
+            updateWordCountBadge();
+            showToast("Liste d'exemple chargée !", 'info');
+        });
+
+        // Vider la zone de texte
+        const clearAllInputWords = () => {
+            DOM.wordsTextarea.value = '';
+            DOM.fileInput.value = '';
+            DOM.fileInfoBar.classList.add('hidden');
+            updateWordCountBadge();
+        };
+        DOM.btnClearTextarea.addEventListener('click', clearAllInputWords);
+        DOM.btnClearWords.addEventListener('click', clearAllInputWords);
+
+        // Ajouter un rang supplémentaire
+        DOM.btnAddTier.addEventListener('click', addNewTierField);
+
+        // Lancer la Tier List
+        DOM.btnStartTierlist.addEventListener('click', startTierList);
+
+        // Bouton "Suivant" pour faire apparaître le mot suivant
+        DOM.btnNextWord.addEventListener('click', handleNextWordClick);
+
+        // Bouton "Mettre de côté" pour envoyer le mot actif dans l'inventaire en attente
+        DOM.btnStashWord.addEventListener('click', handleStashCurrentWord);
+
+        // Synchronise le titre si modifié directement dans le tableau
+        DOM.tierlistTitleInput.addEventListener('input', (e) => {
+            DOM.setupTierlistTitle.value = e.target.value;
+        });
+
+        // Raccourci clavier "Entrée" ou "Espace" (hors champ texte) pour passer au mot suivant si placé
+        document.addEventListener('keydown', (e) => {
+            if (DOM.gameScreen.classList.contains('hidden') || AppState.isCompleted) return;
+            if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+
+            if ((e.key === 'Enter' || e.key === 'ArrowRight') && !DOM.btnNextWord.disabled) {
+                e.preventDefault();
+                handleNextWordClick();
+            }
+        });
+
+        // Retour à l'écran de configuration
+        DOM.btnBackConfig.addEventListener('click', () => {
+            DOM.gameScreen.classList.add('hidden');
+            DOM.headerActions.classList.add('hidden');
+            DOM.setupScreen.classList.remove('hidden');
+        });
+
+        // Recommencer avec les mêmes paramètres
+        DOM.btnRestartSame.addEventListener('click', startTierList);
+
+        // Exportation image PNG
+        DOM.btnExportImg.addEventListener('click', exportTierListAsImage);
+        DOM.btnExportImg2.addEventListener('click', exportTierListAsImage);
+
+        // Initialisation au chargement
+        renderTiersConfig();
+        updateWordCountBadge();
+    </script>
+</body>
+</html>
