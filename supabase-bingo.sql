@@ -93,6 +93,11 @@ create policy "bingo read sync"    on bingo_sync      for select to anon, authen
 revoke insert, update, delete on bingo_cells, bingo_proposals, bingo_events, bingo_settings, bingo_sync from anon, authenticated;
 revoke all on bingo_settings from anon, authenticated;
 
+-- Lecture publique (utile si "Automatically expose new tables" est décoché ;
+-- les policies RLS ci-dessus limitent déjà ce qui est visible)
+grant usage on schema public to anon, authenticated;
+grant select on bingo_cells, bingo_proposals, bingo_events, bingo_sync to anon, authenticated;
+
 -- ============================ OUTILS INTERNES ========================
 create or replace function bingo_assert_admin(p_password text) returns void
 language plpgsql security definer set search_path = public as $$
