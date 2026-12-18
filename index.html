@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gueuse Hub — Accueil</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Police Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        darkbg: '#0f1115',
+                        darkcard: '#181b21',
+                        darkborder: '#2a2f3a',
+                        darkhover: '#222630'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Barre de navigation supérieure -->
+    <header class="border-b border-darkborder bg-darkcard/80 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="h-16 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 sm:gap-5 min-w-0">
+                    <a href="index.html" title="Retour à l'accueil" class="logo-badge w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+                        <!-- Logo chèvre stylisé -->
+                        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M8 6C6.5 3.5 4 3 3 3.5c.8 1.3 1.5 2.7 2 4.2"/>
+                            <path d="M16 6c1.5-2.5 4-3 5-2.5-.8 1.3-1.5 2.7-2 4.2"/>
+                            <path d="M6.5 8.5L3.5 10l2.5 2"/>
+                            <path d="M17.5 8.5L20.5 10l-2.5 2"/>
+                            <path d="M7.5 8.5h9l-1.2 8.2a3.3 3.3 0 0 1-6.6 0L7.5 8.5z"/>
+                            <path d="M10.5 19.5L12 22l1.5-2.5"/>
+                            <circle cx="10" cy="12" r="0.8" fill="currentColor" stroke="none"/>
+                            <circle cx="14" cy="12" r="0.8" fill="currentColor" stroke="none"/>
+                        </svg>
+                    </a>
+
+                    <!-- Navigation principale (Desktop) -->
+                    <nav aria-label="Navigation principale" class="hidden sm:flex items-center gap-1.5 bg-darkbg/90 p-1 rounded-xl border border-darkborder">
+                        <a href="index.html" aria-current="page" class="nav-link active px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-indigo-600 text-white shadow transition">
+                            Accueil
+                        </a>
+                        <a href="tierlist.html" class="nav-link px-3.5 py-1.5 rounded-lg text-sm font-semibold text-gray-400 hover:text-white hover:bg-darkhover transition">
+                            Tier List
+                        </a>
+                        <a href="bingo.html" class="nav-link px-3.5 py-1.5 rounded-lg text-sm font-semibold text-gray-400 hover:text-white hover:bg-darkhover transition">
+                            Bingo 2027
+                        </a>
+                    </nav>
+                </div>
+
+                <!-- Actions en haut à droite -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <a href="https://discord.gg/WfQKPRQuMx" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-[#5865F2] hover:bg-[#4752C4] text-white text-xs sm:text-sm font-semibold shadow-lg shadow-[#5865F2]/25 hover:shadow-[#5865F2]/40 transition transform hover:-translate-y-0.5 flex items-center gap-1.5 shrink-0">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+                        </svg>
+                        <span>Rejoindre le Discord</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Navigation principale (Mobile) -->
+            <nav aria-label="Navigation mobile" class="sm:hidden pb-2.5 flex items-center gap-1.5">
+                <a href="index.html" aria-current="page" class="flex-1 text-center py-1.5 px-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow transition">
+                    Accueil
+                </a>
+                <a href="tierlist.html" class="flex-1 text-center py-1.5 px-2 rounded-lg text-xs font-semibold bg-darkbg/90 text-gray-400 hover:text-white border border-darkborder transition">
+                    Tier List
+                </a>
+                <a href="bingo.html" class="flex-1 text-center py-1.5 px-2 rounded-lg text-xs font-semibold bg-darkbg/90 text-gray-400 hover:text-white border border-darkborder transition">
+                    Bingo 2027
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- CONTENU PRINCIPAL : PORTAIL D'ACCUEIL                     -->
+    <!-- ========================================================= -->
+    <main class="screen-enter flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-14 flex flex-col justify-center">
+
+        <!-- Section Présentation générale -->
+        <section class="fade-up text-center max-w-3xl mx-auto mb-10 sm:mb-12">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-semibold mb-5">
+                <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
+                <span>Produit avec le soutien de Netflox et Gueuse & Co</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
+                L'espace interactif de la <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">Gueuse</span>
+            </h1>
+
+            <p class="text-gray-400 mt-4 text-sm sm:text-base leading-relaxed">
+                Créez vos classements sur mesure pas à pas, débattez en vocal sur vos critères et préparez les grands pronostics de l'année à venir. Choisissez un module ci-dessous pour démarrer.
+            </p>
+        </section>
+
+        <!-- Grille des deux cartes interactives -->
+        <section aria-label="Applications disponibles" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+            <!-- Carte 1 : Tier GueuseList Maker -->
+            <a href="tierlist.html" class="portal-card fade-up group relative bg-darkcard border border-darkborder hover:border-indigo-500/60 rounded-2xl p-6 sm:p-7 shadow-xl flex flex-col justify-between overflow-hidden" style="--delay: 80ms">
+                <div class="pointer-events-none absolute -right-12 -top-12 w-40 h-40 rounded-full bg-indigo-600/10 blur-2xl group-hover:bg-indigo-500/20 transition duration-300"></div>
+
+                <div>
+                    <div class="flex items-center justify-between gap-3 mb-5">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/25 group-hover:scale-105 transition duration-300">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h10"/>
+                            </svg>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                            Disponible
+                        </span>
+                    </div>
+
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight group-hover:text-indigo-300 transition">
+                        Tier GueuseList <span class="text-indigo-400">Maker</span>
+                    </h2>
+
+                    <p class="text-sm text-gray-400 mt-2.5 leading-relaxed">
+                        Importez vos listes de mots ou vos dossiers d'images, personnalisez vos rangs, révélez les éléments un par un avec tirage roulette et exportez le résultat final en PNG haute qualité.
+                    </p>
+
+                    <div class="flex flex-wrap gap-2 mt-4">
+                        <span class="px-2.5 py-1 rounded-lg bg-darkbg border border-darkborder text-[11px] font-medium text-gray-300">Texte, .txt & Images</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-darkbg border border-darkborder text-[11px] font-medium text-gray-300">Rangs sur mesure</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-darkbg border border-darkborder text-[11px] font-medium text-gray-300">Export PNG</span>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-darkborder/80 flex items-center justify-between">
+                    <span class="text-xs text-gray-400 group-hover:text-gray-300 transition">Lancer une session</span>
+                    <span class="btn-sheen px-4 py-2 rounded-xl bg-indigo-600 group-hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-indigo-600/25 border border-indigo-400/30 transition flex items-center gap-1.5">
+                        <span>Ouvrir la Tier List</span>
+                        <svg class="w-4 h-4 transform group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                        </svg>
+                    </span>
+                </div>
+            </a>
+
+            <!-- Carte 2 : Bingo 2027 -->
+            <a href="bingo.html" class="portal-card fade-up group relative bg-darkcard border border-darkborder hover:border-purple-500/60 rounded-2xl p-6 sm:p-7 shadow-xl flex flex-col justify-between overflow-hidden" style="--delay: 160ms">
+                <div class="pointer-events-none absolute -right-12 -top-12 w-40 h-40 rounded-full bg-purple-600/10 blur-2xl group-hover:bg-purple-500/20 transition duration-300"></div>
+
+                <div>
+                    <div class="flex items-center justify-between gap-3 mb-5">
+                        <div class="w-12 h-12 rounded-2xl bg-purple-500/15 border border-purple-500/35 text-purple-300 flex items-center justify-center shadow-lg shadow-purple-500/10 group-hover:scale-105 group-hover:bg-purple-500/25 transition duration-300">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/>
+                            </svg>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                            Bientôt disponible
+                        </span>
+                    </div>
+
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight group-hover:text-purple-300 transition">
+                        Bingo <span class="text-purple-400">2027</span>
+                    </h2>
+
+                    <p class="text-sm text-gray-400 mt-2.5 leading-relaxed">
+                        Composez votre grille de prédictions et d'événements improbables pour l'année 2027, cochez les cases au fil des mois et comparez vos résultats avec le serveur.
+                    </p>
+
+                    <div class="flex flex-wrap gap-2 mt-4">
+                        <span class="px-2.5 py-1 rounded-lg bg-darkbg border border-darkborder text-[11px] font-medium text-gray-300">Grille interactive</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-darkbg border border-darkborder text-[11px] font-medium text-gray-300">Prédictions 2027</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-darkbg border border-darkborder text-[11px] font-medium text-gray-300">En préparation</span>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-darkborder/80 flex items-center justify-between">
+                    <span class="text-xs text-gray-400 group-hover:text-gray-300 transition">En cours de création</span>
+                    <span class="px-4 py-2 rounded-xl bg-darkhover group-hover:bg-purple-600/25 text-purple-300 border border-purple-500/35 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                        <span>Accéder au Bingo</span>
+                        <svg class="w-4 h-4 transform group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                        </svg>
+                    </span>
+                </div>
+            </a>
+
+        </section>
+    </main>
+
+</body>
+</html>

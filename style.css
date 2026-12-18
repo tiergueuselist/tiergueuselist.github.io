@@ -1,0 +1,404 @@
+/* Styles personnalisés pour les animations et le drag & drop */
+body {
+    background-color: #0f1115;
+    color: #f3f4f6;
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+}
+
+/* Animation d'apparition du mot actuel */
+@keyframes popIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.85) translateY(10px);
+    }
+    70% {
+        transform: scale(1.03) translateY(-2px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+/* Effet de validation finale après la mini-roulette */
+@keyframes rouletteSnap {
+    0% {
+        transform: scale(0.92);
+        filter: brightness(1.35);
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.7), 0 10px 25px rgba(99, 102, 241, 0.35);
+    }
+    60% {
+        transform: scale(1.05);
+        filter: brightness(1.1);
+    }
+    100% {
+        transform: scale(1);
+        filter: brightness(1);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+}
+
+/* Balancement pendulaire fluide quand la carte est tenue */
+@keyframes cardSwing {
+    0%, 100% {
+        transform: scale(1.2) rotate(-3.8deg);
+    }
+    50% {
+        transform: scale(1.2) rotate(3.8deg);
+    }
+}
+
+/* Retour fluide à la taille initiale lors de la dépose */
+@keyframes cardSettle {
+    0% {
+        transform: scale(1.16) rotate(2deg);
+    }
+    65% {
+        transform: scale(0.97) rotate(-0.8deg);
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+    }
+}
+
+.animate-pop-in {
+    animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.animate-roulette-snap {
+    animation: rouletteSnap 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-card-settle {
+    animation: cardSettle 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Carte fantôme flottante tenue par le curseur ou le doigt */
+.floating-drag-ghost {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    margin: 0;
+    transform-origin: top center;
+    box-shadow: 0 20px 38px rgba(0, 0, 0, 0.65), 0 0 0 2px rgba(129, 140, 248, 0.75);
+    background: linear-gradient(180deg, #353c4e 0%, #242936 100%) !important;
+}
+
+.floating-drag-ghost-inner {
+    animation: cardSwing 0.55s ease-in-out infinite;
+    transform-origin: top center;
+}
+
+/* Conteneur de défilement vertical pour la mini-roulette */
+.roulette-viewport {
+    overflow: hidden;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.roulette-word-rolling {
+    filter: blur(0.6px);
+    opacity: 0.9;
+    transition: transform 0.045s linear;
+}
+
+/* Styles pour les éléments déplaçables (cartes de mots) */
+.word-card {
+    user-select: none;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.word-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    border-color: rgba(129, 140, 248, 0.85);
+}
+
+.word-card.dragging {
+    opacity: 0.22;
+    transform: scale(0.95);
+}
+
+/* Infobulle au survol d'une carte image */
+.image-card-wrapper {
+    position: relative;
+}
+
+.image-hover-tooltip {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    background: rgba(15, 17, 21, 0.96);
+    color: #f9fafb;
+    border: 1px solid rgba(99, 102, 241, 0.55);
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+    z-index: 40;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+}
+
+.image-card-wrapper:hover .image-hover-tooltip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+.word-card.dragging .image-hover-tooltip,
+.floating-drag-ghost .image-hover-tooltip {
+    display: none !important;
+}
+
+/* Surbrillance des zones de dépôt au survol */
+.drop-zone {
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    min-height: 76px;
+}
+
+.drop-zone.drag-over {
+    background-color: rgba(99, 102, 241, 0.18) !important;
+    box-shadow: inset 0 0 0 2px #6366f1;
+}
+
+/* Scrollbar personnalisée discrète */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: #0f1115;
+}
+::-webkit-scrollbar-thumb {
+    background: #2a2f3a;
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #3f4656;
+}
+
+/* Sélecteur de couleur propre */
+input[type="color"] {
+    -webkit-appearance: none;
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    cursor: pointer;
+    background: transparent;
+    padding: 0;
+}
+input[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+input[type="color"]::-webkit-color-swatch {
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 8px;
+}
+
+
+/* Célébration finale : pluie de confettis et emojis */
+@keyframes celebrationConfetti {
+    0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    100% { opacity: 0; transform: translate3d(var(--confetti-x), var(--confetti-y), 0) rotate(var(--confetti-rotate)) scale(0.65); }
+}
+
+@keyframes celebrationEmoji {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35) rotate(-18deg); }
+    18% { opacity: 1; transform: translate(-50%, -50%) scale(1.2) rotate(10deg); }
+    72% { opacity: 1; }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--emoji-x)), calc(-50% + var(--emoji-y))) scale(0.8) rotate(var(--emoji-rotate)); }
+}
+
+.celebration-particle {
+    position: fixed;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    z-index: 10000;
+    will-change: transform, opacity;
+    animation: celebrationConfetti var(--confetti-duration) cubic-bezier(0.12, 0.72, 0.25, 1) forwards;
+}
+
+.celebration-emoji {
+    position: fixed;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    z-index: 10001;
+    font-size: clamp(25px, 4vw, 42px);
+    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.35));
+    will-change: transform, opacity;
+    animation: celebrationEmoji 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .celebration-particle, .celebration-emoji { animation-duration: 0.01ms; }
+}
+
+/* ========================================================= */
+/* Petits effets d'ambiance (légers, sans changer la DA)     */
+/* ========================================================= */
+
+/* Apparition douce des écrans, sections et lignes */
+@keyframes screenEnter {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: none; }
+}
+.screen-enter { animation: screenEnter 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+
+@keyframes tabEnter {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: none; }
+}
+.tab-enter { animation: tabEnter 0.28s ease-out backwards; }
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: none; }
+}
+.fade-up {
+    animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: var(--delay, 0ms);
+}
+
+@keyframes rowSlideIn {
+    from { opacity: 0; transform: translateX(-18px); }
+    to   { opacity: 1; transform: none; }
+}
+.row-slide-in {
+    animation: rowSlideIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: var(--delay, 0ms);
+}
+
+/* Notifications : glissent depuis la droite */
+@keyframes toastIn {
+    from { opacity: 0; transform: translateX(26px) scale(0.96); }
+    to   { opacity: 1; transform: none; }
+}
+.toast-in { animation: toastIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+
+/* Logo : petit remuement au survol */
+@keyframes logoWiggle {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    25% { transform: rotate(-10deg) scale(1.08); }
+    75% { transform: rotate(10deg) scale(1.08); }
+}
+.logo-badge:hover { animation: logoWiggle 0.6s ease-in-out; }
+
+/* Cartes interactives du portail (accueil) */
+.portal-card {
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.portal-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 38px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(99, 102, 241, 0.25);
+}
+.portal-card:active {
+    transform: translateY(-1px) scale(0.99);
+}
+
+/* Reflet qui traverse les gros boutons au survol */
+.btn-sheen { position: relative; overflow: hidden; }
+.btn-sheen::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -60%;
+    width: 40%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.6s ease;
+    pointer-events: none;
+}
+.btn-sheen:hover::after { left: 130%; }
+.btn-sheen:disabled::after { display: none; }
+
+/* Retour tactile sur tous les boutons */
+button:not(:disabled):active { transform: scale(0.97); }
+
+/* Bouton "Suivant / Terminer" : pulsation quand il est prêt */
+@keyframes readyPulse {
+    0%, 100% { box-shadow: 0 10px 25px rgba(79, 70, 229, 0.28), 0 0 0 0 rgba(129, 140, 248, 0.55); }
+    50%      { box-shadow: 0 10px 25px rgba(79, 70, 229, 0.28), 0 0 0 8px rgba(129, 140, 248, 0); }
+}
+.btn-ready { animation: readyPulse 1.8s ease-out infinite; }
+
+/* Barre de progression : reflet qui défile */
+#progress-bar-fill { position: relative; overflow: hidden; }
+#progress-bar-fill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    transform: translateX(-100%);
+    animation: barSheen 1.9s ease-in-out infinite;
+}
+@keyframes barSheen { to { transform: translateX(100%); } }
+
+/* Pastilles de compteur : petit rebond quand la valeur change */
+@keyframes badgeBump {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.25); }
+    100% { transform: scale(1); }
+}
+.badge-bump { animation: badgeBump 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+/* Zone de dépôt : halo coloré quand un mot vient d'y être posé */
+@keyframes zoneFlash {
+    0%   { box-shadow: inset 0 0 0 2px var(--flash-color, #6366f1), inset 0 0 38px -4px var(--flash-color, #6366f1); }
+    100% { box-shadow: inset 0 0 0 2px transparent, inset 0 0 38px -4px transparent; }
+}
+.zone-flash { animation: zoneFlash 0.65s ease-out; }
+
+/* Case "Élément à classer" : respiration tant que le mot attend d'être rangé */
+@keyframes slotBreath {
+    0%, 100% { border-color: rgba(99, 102, 241, 0.3); }
+    50%      { border-color: rgba(129, 140, 248, 0.85); }
+}
+#current-word-slot.slot-waiting { animation: slotBreath 1.9s ease-in-out infinite; }
+
+/* Inventaire : halo ambré quand il bloque le bouton "Terminer" */
+@keyframes inventoryAttention {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+    50%      { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35); }
+}
+.inventory-attention { animation: inventoryAttention 1.4s ease-in-out infinite; }
+
+/* Fenêtres modales */
+@keyframes backdropIn { from { opacity: 0; } to { opacity: 1; } }
+.modal-backdrop { animation: backdropIn 0.2s ease-out backwards; }
+@keyframes modalIn {
+    from { opacity: 0; transform: translateY(18px) scale(0.97); }
+    to   { opacity: 1; transform: none; }
+}
+.modal-panel { animation: modalIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+
+/* Ligne retirée dans la fenêtre de reconfiguration */
+.row-out {
+    opacity: 0;
+    transform: translateX(18px) scale(0.96);
+    transition: opacity 0.17s ease, transform 0.17s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
