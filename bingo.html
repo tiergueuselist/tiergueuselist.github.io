@@ -31,6 +31,7 @@
     </script>
 
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="bingo.css">
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
 
@@ -94,46 +95,144 @@
     </header>
 
     <!-- ========================================================= -->
-    <!-- CONTENU : PAGE EN COURS DE DÉVELOPPEMENT                  -->
+    <!-- CONTENU : GUEUSOBINGO 2027                                -->
     <!-- ========================================================= -->
-    <main class="screen-enter flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-12 flex items-center justify-center">
-        <section class="fade-up w-full bg-darkcard border border-darkborder rounded-2xl p-6 sm:p-10 shadow-2xl text-center relative overflow-hidden">
-            <div class="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full bg-purple-600/15 blur-3xl"></div>
+    <main class="screen-enter flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 pt-6 sm:pt-10 pb-44">
 
-            <div class="w-14 h-14 rounded-2xl bg-purple-500/15 border border-purple-500/35 text-purple-300 flex items-center justify-center mx-auto mb-5 shadow-lg shadow-purple-500/10">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/>
-                </svg>
+        <!-- Titre + bouton Gestion -->
+        <section class="fade-up flex items-start justify-between gap-3 mb-6">
+            <div class="min-w-0">
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/15 text-purple-300 border border-purple-500/30 mb-2">Bingo entre amis</span>
+                <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+                    GUEUSO<span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">BINGO</span> 2027
+                </h1>
+                <p class="text-gray-400 text-sm mt-1.5">Touchez une ou plusieurs cases, puis proposez leur validation. Rien ne compte tant que l'administrateur n'a pas accepté.</p>
             </div>
+            <button id="btn-admin" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-darkhover hover:bg-gray-700 text-gray-200 border border-darkborder text-sm font-semibold transition flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                <span>Gestion</span>
+            </button>
+        </section>
 
-            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 mb-3">
-                En cours de développement
-            </span>
-
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                Bingo <span class="text-purple-400">2027</span>
-            </h1>
-
-            <p class="text-gray-400 mt-3 text-sm sm:text-base max-w-lg mx-auto leading-relaxed">
-                Ce module est en préparation. Vous pourrez bientôt composer votre grille de pronostics 2027, cocher les événements réalisés et exporter votre carte.
-            </p>
-
-            <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
-                <a href="index.html" class="px-5 py-2.5 rounded-xl bg-darkhover hover:bg-gray-700 text-gray-200 border border-darkborder text-sm font-semibold transition flex items-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-                    </svg>
-                    <span>Retour à l'accueil</span>
-                </a>
-                <a href="tierlist.html" class="btn-sheen px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow-lg shadow-indigo-600/25 border border-indigo-400/30 transition flex items-center gap-2">
-                    <span>Aller sur la Tier List</span>
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                    </svg>
-                </a>
+        <!-- Barre de progression -->
+        <section aria-label="Progression des points" class="fade-up mb-6" style="--delay: 60ms">
+            <div class="flex items-center gap-3 sm:gap-5">
+                <div id="score-bar" class="glass-bar flex-1" role="progressbar" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0">
+                    <div id="score-fill" class="glass-fill"></div>
+                    <div class="glass-label">
+                        <span id="score-val" class="text-3xl sm:text-4xl font-extrabold text-white tabular-nums">0</span>
+                        <span class="text-sm sm:text-base font-semibold text-white/80">pts</span>
+                    </div>
+                </div>
+                <div class="text-center shrink-0" title="Objectif de points">
+                    <div id="goal-val" class="goal-number">50</div>
+                    <div class="text-[10px] uppercase tracking-widest text-emerald-300/70 font-semibold mt-0.5">objectif</div>
+                </div>
             </div>
         </section>
+
+        <!-- Grille -->
+        <section aria-label="Grille du Bingo 2027" class="relative min-h-[320px]">
+            <div id="board-loader" class="absolute inset-0 flex flex-col items-center justify-center gap-4 text-center">
+                <div class="bingo-spinner"></div>
+                <p id="board-loader-text" class="text-sm text-gray-400">Chargement du Bingo…</p>
+                <button id="board-retry" type="button" class="hidden px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition">Réessayer</button>
+            </div>
+            <div id="bingo-grid" class="bingo-grid hidden" role="group" aria-label="Cases du Bingo"></div>
+        </section>
+
+        <!-- Légende -->
+        <section aria-label="Légende" class="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-gray-400">
+            <span class="flex items-center gap-1.5"><i class="legend-dot" style="background:#10b981"></i>Facile +2</span>
+            <span class="flex items-center gap-1.5"><i class="legend-dot" style="background:#f59e0b"></i>Moyenne +3</span>
+            <span class="flex items-center gap-1.5"><i class="legend-dot" style="background:#f43f5e"></i>Difficile +5</span>
+            <span class="flex items-center gap-1.5"><i class="legend-dot" style="background:#6366f1"></i>Sélectionnée</span>
+            <span class="flex items-center gap-1.5"><i class="legend-dot" style="background:transparent;border:1px dashed #7dd3fc"></i>En attente</span>
+            <span class="flex items-center gap-1.5"><i class="legend-dot" style="background:#2a2e37;border:1px solid #4b5563"></i>Validée</span>
+            <span class="flex items-center gap-1.5"><i class="legend-dot" style="background:transparent;border:2px dashed #ef4444"></i>Refusée (visible par vous seul)</span>
+            <span class="flex items-center gap-1.5"><i class="legend-dot" style="background:transparent;border:2px solid #34d399"></i>Répétable déjà réalisée</span>
+            <span class="flex items-center gap-1.5"><i class="legend-dot" style="background:transparent;border:1px dashed #fbbf24"></i>Case 2026</span>
+        </section>
+
+        <!-- Cases reportées du Bingo 2026 -->
+        <section id="section-2026" class="hidden mt-10">
+            <h2 class="text-lg sm:text-xl font-extrabold text-white mb-1 flex items-center gap-2">
+                <span class="chip chip-year">2026</span> Cases reportées du Bingo 2026
+            </h2>
+            <p class="text-sm text-gray-400 mb-4">Chaque case du Bingo 2026 réalisée rapporte +1 point.</p>
+            <div id="grid-2026" class="bingo-grid"></div>
+        </section>
+
+        <!-- Actions supplémentaires -->
+        <section class="mt-10 bg-darkcard border border-darkborder rounded-2xl p-5 sm:p-6 shadow-xl">
+            <h2 class="text-lg sm:text-xl font-extrabold text-white">Actions supplémentaires</h2>
+            <p class="text-sm text-gray-400 mt-1">Un exploit qui n'est pas dans la grille ? Décrivez-le : l'administrateur attribuera 1, 2, 3 ou 5 points (plafond de <span id="extra-cap">10</span> pts sur l'année).</p>
+            <textarea id="extra-text" rows="3" maxlength="300" placeholder="Décrivez l'action…" class="mt-4 w-full rounded-xl bg-darkbg border border-darkborder focus:border-indigo-500 focus:outline-none px-3.5 py-2.5 text-sm text-gray-100 placeholder-gray-500 resize-y"></textarea>
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+                <span id="extra-meter" class="text-xs text-gray-400"></span>
+                <button id="btn-extra" type="button" class="btn-sheen px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-sm font-bold shadow-lg shadow-indigo-600/25 border border-indigo-400/30 transition">Proposer l'action</button>
+            </div>
+        </section>
+
+        <!-- Historique public -->
+        <section class="mt-10">
+            <h2 class="text-lg sm:text-xl font-extrabold text-white mb-4">Historique</h2>
+            <div id="history" class="space-y-2"></div>
+        </section>
     </main>
+
+    <!-- Plateau de sélection -->
+    <div id="select-tray" class="hidden-tray fixed bottom-3 inset-x-3 z-40 mx-auto max-w-2xl bg-darkcard/95 backdrop-blur-md border border-indigo-500/50 rounded-2xl shadow-2xl shadow-black/60 p-3 sm:p-4">
+        <div class="flex items-center justify-between gap-3 mb-2">
+            <h3 id="tray-title" class="text-sm font-bold text-white"></h3>
+            <button id="tray-clear" type="button" class="text-xs text-gray-400 hover:text-white transition">Tout désélectionner</button>
+        </div>
+        <ul id="tray-list" class="space-y-1.5 max-h-[32vh] overflow-y-auto pr-1"></ul>
+        <button id="tray-submit" type="button" class="btn-sheen btn-ready mt-3 w-full px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white text-sm font-bold border border-indigo-400/30 transition">Proposer les validations</button>
+    </div>
+
+    <!-- Notifications -->
+    <div id="toasts" class="fixed top-20 right-3 z-[60] flex flex-col gap-2 w-[min(92vw,360px)] pointer-events-none"></div>
+
+    <!-- Connexion administrateur -->
+    <div id="admin-login" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="modal-backdrop absolute inset-0 bg-black/70" data-close="login"></div>
+        <form id="admin-login-form" class="modal-panel relative w-full max-w-sm bg-darkcard border border-darkborder rounded-2xl p-6 shadow-2xl">
+            <h2 class="text-lg font-extrabold text-white">Gestion du Bingo</h2>
+            <p class="text-sm text-gray-400 mt-1">Entrez le mot de passe administrateur.</p>
+            <input id="admin-pw" type="password" autocomplete="current-password" placeholder="Mot de passe" class="mt-4 w-full rounded-xl bg-darkbg border border-darkborder focus:border-indigo-500 focus:outline-none px-3.5 py-2.5 text-sm text-gray-100" required>
+            <p id="admin-login-err" class="hidden text-xs text-rose-400 mt-2"></p>
+            <div class="mt-5 flex justify-end gap-2">
+                <button type="button" data-close="login" class="px-4 py-2 rounded-xl bg-darkhover text-gray-300 border border-darkborder text-sm font-semibold hover:bg-gray-700 transition">Annuler</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition">Entrer</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Panneau administrateur -->
+    <div id="admin-panel" class="hidden fixed inset-0 z-50 flex items-start sm:items-center justify-center p-0 sm:p-6">
+        <div class="modal-backdrop absolute inset-0 bg-black/75" data-close="panel"></div>
+        <div class="modal-panel relative w-full max-w-4xl h-full sm:h-auto sm:max-h-[90vh] bg-darkcard border border-darkborder sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-darkborder">
+                <div class="min-w-0">
+                    <h2 class="text-lg font-extrabold text-white">Gestion du Bingo</h2>
+                    <p id="admin-summary" class="text-xs text-gray-400"></p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="admin-logout" type="button" class="px-3 py-1.5 rounded-lg bg-darkhover border border-darkborder text-xs font-semibold text-gray-300 hover:text-white transition">Déconnexion</button>
+                    <button data-close="panel" type="button" aria-label="Fermer" class="w-9 h-9 rounded-lg bg-darkhover border border-darkborder text-gray-300 hover:text-white transition">✕</button>
+                </div>
+            </div>
+            <div id="admin-tabs" class="flex gap-1.5 px-4 sm:px-6 py-3 border-b border-darkborder overflow-x-auto"></div>
+            <div id="admin-body" class="flex-1 overflow-y-auto px-4 sm:px-6 py-4"></div>
+        </div>
+    </div>
+
+    <!-- Supabase + scripts de la page -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="bingo-config.js"></script>
+    <script src="bingo.js"></script>
+    <script src="bingo-admin.js"></script>
 
 </body>
 </html>
