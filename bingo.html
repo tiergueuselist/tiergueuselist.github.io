@@ -31,7 +31,7 @@
     </script>
 
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="bingo.css">
+    <link rel="stylesheet" href="bingo.css?v=2">
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
 
@@ -97,7 +97,7 @@
     <!-- ========================================================= -->
     <!-- CONTENU : GUEUSOBINGO 2027                                -->
     <!-- ========================================================= -->
-    <main class="screen-enter flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 pt-6 sm:pt-10 pb-44">
+    <main class="screen-enter flex-1 w-full max-w-5xl mx-auto px-2 sm:px-6 pt-6 sm:pt-10 pb-44">
 
         <!-- Titre + bouton Gestion -->
         <section class="fade-up flex items-start justify-between gap-3 mb-6">
@@ -194,6 +194,21 @@
     <!-- Notifications -->
     <div id="toasts" class="fixed top-20 right-3 z-[60] flex flex-col gap-2 w-[min(92vw,360px)] pointer-events-none"></div>
 
+    <!-- Prénom demandé avant l'envoi d'une proposition -->
+    <div id="name-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="name-title">
+        <div class="modal-backdrop absolute inset-0 bg-black/70" data-name-cancel></div>
+        <form id="name-form" class="modal-panel relative w-full max-w-sm bg-darkcard border border-darkborder rounded-2xl p-6 shadow-2xl" novalidate>
+            <h2 id="name-title" class="text-lg font-extrabold text-white">Qui fait la demande ?</h2>
+            <label for="name-input" class="block text-sm text-gray-400 mt-1">Entrez votre prénom pour envoyer la demande à l'administrateur.</label>
+            <input id="name-input" type="text" autocomplete="given-name" maxlength="40" placeholder="Votre prénom" class="mt-4 w-full rounded-xl bg-darkbg border border-darkborder focus:border-indigo-500 focus:outline-none px-3.5 py-2.5 text-base text-gray-100 placeholder-gray-500">
+            <p id="name-err" role="alert" class="hidden text-xs text-rose-400 mt-2">Indiquez votre prénom (2 caractères minimum).</p>
+            <div class="mt-5 flex justify-end gap-2">
+                <button type="button" data-name-cancel class="px-4 py-2 rounded-xl bg-darkhover text-gray-300 border border-darkborder text-sm font-semibold hover:bg-gray-700 transition">Annuler</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition">Envoyer la demande</button>
+            </div>
+        </form>
+    </div>
+
     <!-- Connexion administrateur -->
     <div id="admin-login" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
         <div class="modal-backdrop absolute inset-0 bg-black/70" data-close="login"></div>
@@ -231,8 +246,8 @@
     <!-- Supabase + scripts de la page -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="bingo-config.js"></script>
-    <script src="bingo.js"></script>
-    <script src="bingo-admin.js"></script>
+    <script src="bingo.js?v=2"></script>
+    <script src="bingo-admin.js?v=2"></script>
 
 </body>
 </html>

@@ -111,13 +111,15 @@
         return chip('Case', 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30');
     }
 
+    const authorChip = (p) => p.author ? chip('👤 ' + esc(p.author), 'bg-sky-500/15 text-sky-300 border-sky-500/30') : '';
+
     function viewPending() {
         const list = data.proposals.filter((p) => p.status === 'pending').reverse();
         const cap = `<div class="text-xs text-gray-400 mb-3">Actions supplémentaires : ${extraUsed()} / ${EXTRA_CAP} pts utilisés (plafond automatique)</div>`;
         if (!list.length) return cap + empty('Aucune proposition en attente 🎉');
         return cap + list.map((p) => `
             <div class="bg-darkbg border border-darkborder rounded-xl p-3.5 mb-2.5" data-id="${p.id}">
-                <div class="flex flex-wrap items-center gap-2 mb-1.5">${kindChip(p)}<span class="text-[11px] text-gray-500">${fmtDate(p.created_at)}</span></div>
+                <div class="flex flex-wrap items-center gap-2 mb-1.5">${authorChip(p)}${kindChip(p)}<span class="text-[11px] text-gray-500">${fmtDate(p.created_at)}</span></div>
                 <div class="text-sm text-gray-100 leading-snug">${proposalTitle(p)}</div>
                 <div class="mt-3 flex flex-wrap items-center gap-2">
                     ${p.kind === 'extra'
@@ -144,7 +146,7 @@
             return `
             <div class="bg-darkbg border border-darkborder rounded-xl p-3.5 mb-2.5 flex items-start justify-between gap-3">
                 <div class="min-w-0">
-                    <div class="flex flex-wrap items-center gap-2 mb-1.5">${st[p.status]}${kindChip(p)}</div>
+                    <div class="flex flex-wrap items-center gap-2 mb-1.5">${st[p.status]}${authorChip(p)}${kindChip(p)}</div>
                     <div class="text-sm text-gray-100 leading-snug">${proposalTitle(p)}</div>
                     <div class="text-[11px] text-gray-500 mt-1">Proposée le ${fmtDate(p.created_at)}${p.decided_at ? ` · traitée le ${fmtDate(p.decided_at)}` : ''}</div>
                 </div>

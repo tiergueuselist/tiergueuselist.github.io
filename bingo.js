@@ -12,6 +12,7 @@
     const STAGGER_MS = 55;                // délai entre deux cases à l'apparition
     const FLIP_AFTER_MS = 520;            // délai entre l'apparition et le retournement
     const LS_MINE = 'bingo_my_proposals';
+    const LS_NAME = 'bingo_name';
     const LS_DISMISSED = 'bingo_dismissed_refusals';
     const DIFF_POINTS = { easy: 2, medium: 3, hard: 5 };
     const CATEGORY_LABEL = {
@@ -115,13 +116,13 @@
             <span class="bcell-inner">
                 <span class="bcell-face bcell-front">
                     <span class="bcell-top"><span class="chip chip-pts">+${pointsLabel(c)}</span><span class="state-chip"></span></span>
-                    <span class="bcell-text">${esc(c.label)}</span>
-                    ${c.repeatable ? '<span class="bcell-foot">↻ Répétable</span>' : ''}
-                    ${c.bonus_label ? `<span class="bcell-foot">★ Bonus +${c.bonus_points} : ${esc(c.bonus_label)}</span>` : ''}
+                    <span class="bcell-text">${esc(c.label).replace(/\//g, '/<wbr>')}</span>
+                    ${c.repeatable ? '<span class="bcell-foot">↻<span class="foot-txt"> Répétable</span></span>' : ''}
+                    ${c.bonus_label ? `<span class="bcell-foot">★<span class="foot-txt"> Bonus</span> +${c.bonus_points}<span class="foot-txt"> : ${esc(c.bonus_label)}</span></span>` : ''}
                 </span>
                 <span class="bcell-face bcell-back">
                     <span class="check"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg></span>
-                    <span class="text-xs font-bold uppercase tracking-wide">Validée</span>
+                    <span class="back-title text-xs font-bold uppercase tracking-wide">Validée</span>
                     <span class="back-pts"></span>
                     <span class="back-label">${esc(c.label)}</span>
                 </span>
@@ -174,11 +175,11 @@
             if (now >= (el._flipAt || 0)) el.classList.toggle('is-flipped', done);
 
             let chip = '';
-            if (state.selection.has(c.id)) chip = '<span class="chip chip-sel">✓ Choisie</span>';
-            else if (pending) chip = '<span class="chip chip-pending">⏳ En attente</span>';
-            else if (refused) chip = '<span class="chip chip-refused">✕ Refusée</span>';
+            if (state.selection.has(c.id)) chip = '<span class="chip chip-sel">✓<span class="chip-txt"> Choisie</span></span>';
+            else if (pending) chip = '<span class="chip chip-pending">⏳<span class="chip-txt"> En attente</span></span>';
+            else if (refused) chip = '<span class="chip chip-refused">✕<span class="chip-txt"> Refusée</span></span>';
             else if (c.repeatable && i.count > 0) chip = `<span class="chip chip-done">✓ ×${i.count}</span>`;
-            else if (i.bonusDone) chip = '<span class="chip chip-done">★ Bonus</span>';
+            else if (i.bonusDone) chip = '<span class="chip chip-done">★<span class="chip-txt"> Bonus</span></span>';
             if (c.year === 2026 && !chip) chip = '<span class="chip chip-year">2026</span>';
             el.querySelector('.state-chip').innerHTML = chip;
             el.querySelector('.back-pts').textContent = i.earned ? `+${i.earned} pts` : '';
@@ -199,7 +200,8 @@
 
         const i = state.info.get(c.id);
         if (!cellAvail(c) && !bonusAvail(c)) {
-            toast(i.pendingCell || i.pendingBonus ? 'Une proposition est déjà en attente pour cette case.' : 'Cette case est déjà validée.', 'warn');
+            // On rappelle l'intitulé complet : il est écrit très petit sur téléphone
+            toast(`${i.pendingCell || i.pendingBonus ? 'Proposition déjà en attente' : 'Case déjà validée'} : « ${c.label} »`, 'warn');
             return;
         }
         // Le visiteur retente : on efface l'état "refusée" chez lui
@@ -227,7 +229,7 @@
             li.className = 'bg-darkbg/80 border border-darkborder rounded-lg px-3 py-2 text-xs';
             li.innerHTML = `
                 <div class="flex items-start justify-between gap-2">
-                    <span class="text-gray-200 leading-snug">${esc(c.label.length > 90 ? c.label.slice(0, 88) + '…' : c.label)}</span>
+                    <span class="text-gray-200 leading-snug">${esc(c.label)}</span>
                     <button type="button" data-remove="${id}" class="text-gray-500 hover:text-white shrink-0" aria-label="Retirer">✕</button>
                 </div>
                 <div class="flex flex-wrap gap-x-4 gap-y-1 mt-1.5">
@@ -262,7 +264,47 @@
         writeLS(LS_MINE, ids);
     }
 
+    // ---------- Prénom du demandeur (obligatoire) ----------
+    let resolveName = null;
+
+    // Ouvre la fenêtre ; renvoie le prénom, ou null si la personne annule
+    function askName() {
+        const input = $('#name-input');
+        try { input.value = localStorage.getItem(LS_NAME) || ''; } catch { input.value = ''; }
+        $('#name-err').classList.add('hidden');
+        $('#name-modal').classList.remove('hidden');
+        input.focus(); input.select();
+        return new Promise((resolve) => { resolveName = resolve; });
+    }
+
+    function closeName(name) {
+        if (!resolveName) return;
+        $('#name-modal').classList.add('hidden');
+        const resolve = resolveName;
+        resolveName = null;
+        resolve(name);
+    }
+
+    function onNameSubmit(ev) {
+        ev.preventDefault();
+        const name = $('#name-input').value.trim().replace(/\s+/g, ' ');
+        if (name.length < 2) { $('#name-err').classList.remove('hidden'); $('#name-input').focus(); return; }
+        try { localStorage.setItem(LS_NAME, name); } catch { /* ignore */ }
+        closeName(name);
+    }
+
+    async function sendProposals(items, author) {
+        const { data, error } = await sb.rpc('bingo_submit', { p_items: items, p_author: author });
+        if (error) {
+            if (error.code === 'PGRST202') throw new Error('la base de données n\'est pas à jour (réexécuter supabase-bingo.sql).');
+            throw error;
+        }
+        return data;
+    }
+
     async function submitSelection() {
+        const author = await askName();
+        if (!author) return;
         const items = [];
         for (const [id, s] of state.selection) {
             if (s.cell) items.push({ kind: 'cell', cell_id: id });
@@ -272,8 +314,7 @@
         const btn = $('#tray-submit');
         btn.disabled = true; btn.textContent = 'Envoi…';
         try {
-            const { data, error } = await sb.rpc('bingo_submit', { p_items: items });
-            if (error) throw error;
+            const data = await sendProposals(items, author);
             rememberProposals(data.created);
             state.selection.clear();
             if (data.created.length) toast(`✅ ${data.created.length} proposition${data.created.length > 1 ? 's' : ''} envoyée${data.created.length > 1 ? 's' : ''} ! En attente de validation de l'administrateur.`, 'success');
@@ -290,10 +331,11 @@
     async function submitExtra() {
         const ta = $('#extra-text'), text = ta.value.trim();
         if (text.length < 3) { toast('Décrivez l\'action en quelques mots.', 'warn'); return; }
+        const author = await askName();
+        if (!author) return;
         const btn = $('#btn-extra'); btn.disabled = true;
         try {
-            const { data, error } = await sb.rpc('bingo_submit', { p_items: [{ kind: 'extra', text }] });
-            if (error) throw error;
+            const data = await sendProposals([{ kind: 'extra', text }], author);
             if (!data.created.length) { toast('Cette action est déjà en attente (ou trop de propositions en cours).', 'warn'); return; }
             rememberProposals(data.created);
             ta.value = '';
@@ -431,6 +473,9 @@
     $('#tray-clear').addEventListener('click', () => { state.selection.clear(); refreshSelection(); });
     $('#tray-submit').addEventListener('click', submitSelection);
     $('#btn-extra').addEventListener('click', submitExtra);
+    $('#name-form').addEventListener('submit', onNameSubmit);
+    document.querySelectorAll('[data-name-cancel]').forEach((el) => el.addEventListener('click', () => closeName(null)));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeName(null); });
     $('#board-retry').addEventListener('click', () => location.reload());
 
     // API partagée avec bingo-admin.js

@@ -1,6 +1,7 @@
 -- =====================================================================
 --  GUEUSOBINGO 2027 — Schéma Supabase
---  À exécuter UNE FOIS dans Supabase > SQL Editor (script ré-exécutable).
+--  À exécuter dans Supabase > SQL Editor. Script ré-exécutable : le relancer
+--  met à jour les fonctions sans toucher aux données ni au mot de passe.
 --
 --  Sécurité : le public (clé anon) peut seulement LIRE et PROPOSER.
 --  Toute décision admin passe par des fonctions qui vérifient le mot
@@ -38,6 +39,9 @@ create table if not exists bingo_proposals (
   created_at timestamptz not null default now(),
   decided_at timestamptz
 );
+
+-- Prénom du demandeur (ajouté après coup : vide sur les anciennes propositions)
+alter table bingo_proposals add column if not exists author text;
 
 -- Un seul dossier en attente par case et par type (anti-doublons)
 create unique index if not exists bingo_one_pending_per_cell
@@ -96,7 +100,11 @@ revoke all on bingo_settings from anon, authenticated;
 -- Lecture publique (utile si "Automatically expose new tables" est décoché ;
 -- les policies RLS ci-dessus limitent déjà ce qui est visible)
 grant usage on schema public to anon, authenticated;
-grant select on bingo_cells, bingo_proposals, bingo_events, bingo_sync to anon, authenticated;
+grant select on bingo_cells, bingo_events, bingo_sync to anon, authenticated;
+-- Propositions : toutes les colonnes SAUF le prénom, réservé à l'administrateur
+revoke select on bingo_proposals from anon, authenticated;
+grant select (id, kind, cell_id, text, status, points, created_at, decided_at)
+  on bingo_proposals to anon, authenticated;
 
 -- ============================ OUTILS INTERNES ========================
 create or replace function bingo_assert_admin(p_password text) returns void
@@ -119,12 +127,18 @@ revoke all on function bingo_bump()             from public, anon, authenticated
 
 -- ============================ PUBLIC : PROPOSER ======================
 -- p_items = [{"kind":"cell|bonus|extra","cell_id":12,"text":"..."}]
-create or replace function bingo_submit(p_items jsonb) returns jsonb
+-- p_author = prénom du demandeur (obligatoire)
+drop function if exists bingo_submit(jsonb);   -- ancienne version, sans prénom
+create or replace function bingo_submit(p_items jsonb, p_author text default null) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
   it jsonb; v_kind text; v_cell int; v_text text; c bingo_cells;
   v_id uuid; created jsonb := '[]'::jsonb; skipped int := 0;
+  v_author text := btrim(coalesce(p_author, ''));
 begin
+  if char_length(v_author) < 2 or char_length(v_author) > 40 then
+    raise exception 'Indiquez votre prénom (rechargez la page si le champ n''apparaît pas)';
+  end if;
   if p_items is null or jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) > 40 then
     raise exception 'Requête invalide';
   end if;
@@ -141,7 +155,7 @@ begin
            or exists (select 1 from bingo_proposals where kind = 'extra' and status = 'pending' and lower(text) = lower(v_text)) then
           skipped := skipped + 1; continue;
         end if;
-        insert into bingo_proposals (kind, text) values ('extra', v_text) returning id into v_id;
+        insert into bingo_proposals (kind, text, author) values ('extra', v_text, v_author) returning id into v_id;
 
       elsif v_kind in ('cell','bonus') then
         select * into c from bingo_cells where id = v_cell;
@@ -157,7 +171,7 @@ begin
             skipped := skipped + 1; continue;
           end if;
         end if;
-        insert into bingo_proposals (kind, cell_id) values (v_kind, c.id) returning id into v_id;
+        insert into bingo_proposals (kind, cell_id, author) values (v_kind, c.id, v_author) returning id into v_id;
 
       else
         skipped := skipped + 1; continue;
@@ -309,7 +323,7 @@ begin
 end $$;
 
 grant execute on function
-  bingo_submit(jsonb), bingo_my_status(uuid[]),
+  bingo_submit(jsonb, text), bingo_my_status(uuid[]),
   bingo_admin_check(text), bingo_admin_list(text), bingo_admin_decide(text, uuid, boolean, int),
   bingo_admin_undo(text, uuid), bingo_admin_add_cell_2026(text, text), bingo_admin_delete_cell_2026(text, int)
 to anon, authenticated;

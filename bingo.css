@@ -79,21 +79,22 @@
 /* ---------- Grille ---------- */
 .bingo-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    /* Toujours 5 colonnes, quel que soit l'écran : on réduit les cases, pas la grille */
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: clamp(3px, 1vw, 10px);
     margin-inline: auto;
     width: 100%;
     max-width: 1000px;
 }
-@media (min-width: 560px) { .bingo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } }
-@media (min-width: 900px) { .bingo-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; } }
 
 .bcell {
     --tone: 99, 102, 241;
     position: relative;
-    display: block;
+    display: grid;
     width: 100%;
-    min-height: 150px;
+    min-width: 0;
+    min-height: 17vw;
     padding: 0;
     border: 0;
     background: none;
@@ -120,6 +121,8 @@
 
 .bcell-inner {
     position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     width: 100%; height: 100%;
     min-height: inherit;
     transform-style: preserve-3d;
@@ -151,12 +154,12 @@
 
 .bcell-text {
     font-weight: 700;
-    font-size: 12.5px;
+    font-size: calc(4px + 0.9vw);
     line-height: 1.3;
+    max-width: 100%;
     overflow-wrap: anywhere;
     text-wrap: balance;
 }
-@media (min-width: 560px) { .bcell-text { font-size: 14px; } }
 @media (min-width: 900px) { .bcell-text { font-size: clamp(11.5px, 1.2vw, 13.5px); } }
 
 .bcell-foot {
@@ -171,6 +174,8 @@
     display: flex; justify-content: space-between; align-items: center; gap: 4px;
     pointer-events: none;
 }
+.bcell-top { line-height: 1; }
+.state-chip { display: flex; }
 .chip {
     font-size: 10.5px; font-weight: 800; line-height: 1;
     padding: 4px 7px; border-radius: 9999px;
@@ -219,7 +224,8 @@
 .bcell.is-locked:not(.is-pending):not(.is-flipped) { cursor: default; }
 
 /* Cases du Bingo 2026 : liseré doré + rayures, bien distinctes de 2027 */
-.bcell.cell-2026 { --tone: 251, 191, 36; min-height: 120px; aspect-ratio: auto; }
+.bcell.cell-2026 { --tone: 251, 191, 36; aspect-ratio: auto; }
+@media (min-width: 900px) { .bcell.cell-2026 { min-height: 120px; } }
 .bcell.cell-2026 .bcell-front {
     background:
         repeating-linear-gradient(135deg, rgba(251, 191, 36, 0.09) 0 10px, transparent 10px 20px),
@@ -228,6 +234,27 @@
     border: 1px dashed rgba(251, 191, 36, 0.75);
 }
 .chip-year { background: rgba(251, 191, 36, 0.92); border-color: #fde68a; color: #422006; }
+
+/* Petits écrans : la grille 5 × 5 est conservée, les cases sont compactées
+   (le texte complet s'affiche en grand dès qu'on touche une case) */
+@media (max-width: 899px) {
+    .chip-txt, .foot-txt { display: none; }
+    .bcell-foot { font-size: calc(5px + 0.7vw); padding: 1px 5px; }
+    .bcell-back .check { width: 26px; height: 26px; }
+}
+@media (max-width: 639px) {
+    /* seule la ligne au texte le plus long grandit : la grille tient sur un écran */
+    .bingo-grid { grid-auto-rows: auto; }
+    .bcell { min-height: 26vw; }
+    .bcell-face { border-radius: 8px; gap: 3px; padding: 18px 3px 4px; }
+    .bcell-back { padding: 3px; }
+    .bcell-text { line-height: 1.2; -webkit-hyphens: auto; hyphens: auto; }
+    .bcell-top { top: 3px; left: 3px; right: 3px; gap: 2px; }
+    .chip { font-size: 8px; padding: 2px 4px; }
+    .bcell-back .back-title { font-size: 8px; letter-spacing: 0; }
+    .bcell-back .back-pts { font-size: 9px; }
+    .bcell-back .back-label { font-size: 6.5px; line-height: 1.2; max-height: 3.6em; }
+}
 
 /* Légende */
 .legend-dot { width: 12px; height: 12px; border-radius: 4px; display: inline-block; flex-shrink: 0; }
