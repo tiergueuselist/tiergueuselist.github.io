@@ -543,10 +543,13 @@ begin
   v_first := case when random() < 0.5 then 'red' else 'blue' end;
   insert into codenames_games (room_id, start_team, team, apero) values (r.id, v_first, v_first, 'apero' = any(r.themes)) returning id into v_game;
   insert into codenames_turns (game_id, turn, team) values (v_game, 1, v_first);
-  -- Deux tirages indépendants : la place du mot, puis sa couleur
+  -- Deux tirages indépendants : la place du mot, puis sa couleur. Les nombres au hasard sont
+  -- calculés AVANT les deux row_number() : écrits dedans, Postgres les fusionnerait en un seul
+  -- tirage et les cartes sortiraient rangées par couleur.
   insert into codenames_cards (game_id, pos, word, color)
   select v_game, p - 1, w, case when c <= 9 then v_first when c <= 17 then case v_first when 'red' then 'blue' else 'red' end when c <= 24 then 'neutral' else 'assassin' end
-    from (select w, row_number() over (order by gen_random_uuid()) p, row_number() over (order by gen_random_uuid()) c from unnest(v_words) w) x;
+    from (select w, row_number() over (order by a) p, row_number() over (order by b) c
+            from (select w, gen_random_uuid() a, gen_random_uuid() b from unnest(v_words) w) y) x;
 
   update codenames_rooms set status = 'playing', game_id = v_game where id = r.id;
   update codenames_players set saw_game = v_game where room_id = r.id and left_at is null and role = 'spymaster';

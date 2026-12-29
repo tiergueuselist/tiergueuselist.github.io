@@ -455,9 +455,12 @@
 
     function makeBoard(root) {
         let cards = [], sig = '';
-        // Le mot apparaît deux fois, à l'endroit et retourné, à la même taille
-        const face = (cls) => h('div', { class: `face ${cls}`, 'aria-hidden': 'true' }, h('span', { class: 'w up' }), h('span', { class: 'mid' }), h('span', { class: 'w' }));
+        let single = false;
+        // En local, le mot apparaît deux fois, à l'endroit et retourné, à la même taille. En ligne, une seule fois.
+        const face = (cls) => h('div', { class: `face ${cls}`, 'aria-hidden': 'true' }, !single && h('span', { class: 'w up' }), !single && h('span', { class: 'mid' }), h('span', { class: 'w' }), single && h('span', { class: 'mid' }));
         function build(game) {
+            single = !game.local;
+            root.classList.toggle('single', single);
             cards = game.cards.map((c, i) => {
                 const o = { word: c.word, key: null, open: false };
                 o.front = face('front'); o.back = face('back');
@@ -476,8 +479,8 @@
             const font = narrow ? "700 100px 'Barlow Condensed', 'Arial Narrow', sans-serif" : "800 100px Inter, sans-serif";
             root.classList.toggle('narrow', narrow);
             for (const c of cards) {
-                // Le tiers central reste libre pour le bouton « Valider »
-                const f = fit(c.word, w * (narrow ? 0.88 : 0.84), (hh - (narrow ? 25 : 32)) / 2 - 5, font), size = Math.min(f.size, narrow ? 21 : 27);
+                // Une bande reste libre pour le bouton « Valider » : au centre en local, en bas en ligne
+                const free = hh - (narrow ? 25 : 32), f = fit(c.word, w * (narrow ? 0.88 : 0.84), single ? free - 16 : free / 2 - 5, font), size = Math.min(f.size, narrow ? 21 : 27);
                 for (const el of [c.front, c.back]) for (const s of $$('.w', el)) {
                     s.style.fontSize = `${size.toFixed(1)}px`;
                     s.replaceChildren(...f.lines.map((l) => h('span', {}, l)));
@@ -489,7 +492,7 @@
 
         // o : { key: montrer les couleurs, me, players, pick(pos, on), ok(pos), final }
         function render(game, o) {
-            const next = game.cards.map((c) => c.word).join('|') + game.id;
+            const next = game.cards.map((c) => c.word).join('|') + game.id + !!game.local;
             const fresh = next !== sig;
             if (fresh) { sig = next; build(game); }
             root.classList.toggle('deal', fresh);
@@ -568,6 +571,10 @@
         const last = prev && prev.word && h('p', { class: 'last' }, 'Dernier indice : ', h('b', {}, clueText(prev)), ` (${TEAM[prev.team].name})`);
         if (o.intro) return redraw(bar, 'intro', () => [h('div', { class: 'txt' }, h('b', {}, '🕵️ Réservé aux maîtres-espions'), h('p', {}, `Agents, fermez les yeux ! Repérez vos cartes : les ${team.name} commencent.`)), h('button', { type: 'button', class: 'uc-btn main hero big btn-sheen btn-ready', onclick: o.intro }, 'Passer en mode jeu')]);
         if (g.status === 'over') return redraw(bar, 'over', () => h('div', { class: 'txt' }, h('b', {}, 'Partie terminée')));
+        // En local, l'indice se donne à voix haute : rien à saisir ni à afficher
+        if (g.local) return redraw(bar, ['local', g.team, o.key, !!g.made], () => h('div', { class: 'txt' }, o.key
+            ? [h('b', {}, '🕵️ Vue des maîtres-espions'), h('p', {}, 'Agents, détournez les yeux !')]
+            : [h('b', {}, `Aux ${team.name} de jouer`), h('p', {}, g.made ? 'Continuez, ou passez au tour suivant.' : 'Sélectionnez une carte, puis validez-la.')]));
         if (g.phase === 'guess') {
             const left = g.max == null ? null : g.max - g.made;
             return redraw(bar, ['guess', t, g.made], () => [
@@ -598,8 +605,9 @@
     }
 
     function historyRows(g) {
-        return g.turns.filter((t) => t.word).reverse().map((t) => h('div', { class: `cn-turn ${t.team}` },
-            h('span', { class: 'cl' }, h('b', {}, t.word), h('i', {}, String(t.count ?? '∞'))),
+        const played = (t) => (g.local ? g.cards.some((c) => c.turn === t.turn) : t.word);
+        return g.turns.filter(played).reverse().map((t) => h('div', { class: `cn-turn ${t.team}` },
+            h('span', { class: 'cl' }, h('b', {}, g.local ? `Tour ${t.turn}` : t.word), !g.local && h('i', {}, String(t.count ?? '∞'))),
             h('span', { class: 'cs' }, g.cards.filter((c) => c.revealed && c.turn === t.turn).sort((a, b) => a.revealed - b.revealed).map((c) => h('span', { class: `c ${c.color}`, title: c.by || null }, c.word))),
             t.ended && h('span', { class: 'en' }, ENDED[t.ended])));
     }
@@ -608,7 +616,8 @@
         const g = st.game;
         drawScore(st); drawClue(st, o);
         playBoard.render(g, o);
-        redraw($('#history'), g.turns.map((t) => [t, g.cards.filter((c) => c.turn === t.turn).length]), () => { const r = historyRows(g); return r.length ? r : h('p', { class: 'text-sm text-gray-500' }, 'Aucun indice pour le moment.'); });
+        $('.cn-history summary').textContent = g.local ? 'Tours précédents' : 'Indices précédents';
+        redraw($('#history'), [!!g.local, g.turns.map((t) => [t, g.cards.filter((c) => c.turn === t.turn).length])], () => { const r = historyRows(g); return r.length ? r : h('p', { class: 'text-sm text-gray-500' }, g.local ? 'Aucune carte validée pour le moment.' : 'Aucun indice pour le moment.'); });
         $('#s-play').classList.toggle('paused', !!st.missing.length);
         if (g.status === 'playing') ambience(TEAM[g.team].amb);
     }
@@ -780,21 +789,16 @@
     const localState = () => ({ me: ME_LOCAL, players: local.players, missing: [], game: local.game });
 
     function renderLocal() {
-        const g = local.game, playing = g.status === 'playing', agents = playing && !local.key && g.phase === 'guess';
+        const g = local.game, playing = g.status === 'playing', agents = playing && !local.key, canPass = agents && E.canPass(g);
         saveGame();
         drawPlay(localState(), {
             me: ME_LOCAL, players: local.players, key: local.key && playing,
-            intro: local.intro && (() => { local.intro = false; setKey(false); banner(g.team, `Les ${TEAM[g.team].name} commencent`, 'Au maître-espion de donner le premier indice'); }),
-            clue: (word, count) => {
-                const err = E.clueError(g, word, count);
-                if (!err) { local.key = false; act(() => E.giveClue(g, word, count)); }
-                return err;
-            },
+            intro: local.intro && (() => { local.intro = false; setKey(false); banner(g.team, `Les ${TEAM[g.team].name} commencent`, 'Le maître-espion donne son premier indice à voix haute'); }),
             pick: agents && ((pos, on) => act(() => { g.cards[pos].picks = on ? [ME_LOCAL] : []; })),
             ok: (pos) => act(() => E.reveal(g, pos))
         });
-        redraw($('#play-actions'), ['local', local.intro, local.key, E.canPass(g), playing], () => [
-            playing && !local.intro && h('button', { type: 'button', class: 'uc-btn main', disabled: !E.canPass(g), onclick: () => act(() => E.pass(g)) }, 'Passer au tour suivant'),
+        redraw($('#play-actions'), ['local', local.intro, local.key, canPass, playing], () => [
+            playing && !local.intro && h('button', { type: 'button', class: 'uc-btn main', disabled: !canPass, onclick: () => act(() => E.pass(g)) }, 'Passer au tour suivant'),
             playing && !local.intro && h('button', { type: 'button', class: 'uc-btn', onclick: toggleKey }, local.key ? '🙈 Revenir à la vue agents' : '🕵️ Vue maîtres-espions'),
             h('button', { type: 'button', class: 'uc-btn', onclick: () => $('#dlg-rules').showModal() }, '📖 Règles'),
             h('button', { type: 'button', class: 'uc-btn', onclick: quitLocal }, 'Abandonner')]);
@@ -819,6 +823,7 @@
         const s = read(sessionStorage, SS_GAME);
         if (!s || !s.game || !Array.isArray(s.game.cards) || s.game.cards.length !== 25) return false;
         openSetup();                       // rebranche les réglages, pour « Rejouer »
+        Object.assign(s.game, { local: true, phase: 'guess', max: null });     // partie commencée quand les indices se saisissaient encore
         Object.assign(local, { game: s.game, intro: !!s.intro, key: !!s.intro, players: s.players, used: new Set(s.used) });
         seq = local.players.length + 1000;
         config.custom = Array.isArray(s.custom) ? s.custom : [];
