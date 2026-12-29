@@ -315,6 +315,15 @@ header:has(#header-actions:not(.hidden)) .nav-link { padding-left: 7px; padding-
 }
 @media (max-width: 350px) { nav[aria-label="Navigation mobile"] a { font-size: 9.5px; } }
 
+/* Accueil : deux cartes voisines partagent les mêmes rangées (icône, titre, texte, encarts, bouton) */
+@supports (grid-template-rows: subgrid) {
+    @media (min-width: 768px) {
+        a.portal-card { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 0; }
+        a.portal-card > div:has(> h2) { display: contents; }
+        a.portal-card .flex-wrap { align-self: start; }
+    }
+}
+
 /* Cartes interactives du portail (accueil) */
 .portal-card {
     transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
