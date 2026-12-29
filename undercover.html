@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Undercover — Gueuse Hub</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Police Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        darkbg: '#0f1115',
+                        darkcard: '#181b21',
+                        darkborder: '#2a2f3a',
+                        darkhover: '#222630'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="undercover.css">
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Décor -->
+    <div class="uc-amb" aria-hidden="true"><i></i><i></i></div>
+    <canvas id="uc-fx" aria-hidden="true"></canvas>
+
+    <!-- Barre de navigation supérieure -->
+    <header class="border-b border-darkborder bg-darkcard/80 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="h-16 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 sm:gap-5 min-w-0">
+                    <a href="index.html" title="Retour à l'accueil" class="logo-badge w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+                        <!-- Logo chèvre stylisé -->
+                        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M8 6C6.5 3.5 4 3 3 3.5c.8 1.3 1.5 2.7 2 4.2"/>
+                            <path d="M16 6c1.5-2.5 4-3 5-2.5-.8 1.3-1.5 2.7-2 4.2"/>
+                            <path d="M6.5 8.5L3.5 10l2.5 2"/>
+                            <path d="M17.5 8.5L20.5 10l-2.5 2"/>
+                            <path d="M7.5 8.5h9l-1.2 8.2a3.3 3.3 0 0 1-6.6 0L7.5 8.5z"/>
+                            <path d="M10.5 19.5L12 22l1.5-2.5"/>
+                            <circle cx="10" cy="12" r="0.8" fill="currentColor" stroke="none"/>
+                            <circle cx="14" cy="12" r="0.8" fill="currentColor" stroke="none"/>
+                        </svg>
+                    </a>
+
+                    <!-- Navigation principale (Desktop) -->
+                    <nav aria-label="Navigation principale" class="hidden md:flex items-center gap-1.5 bg-darkbg/90 p-1 rounded-xl border border-darkborder">
+                        <a href="index.html" class="nav-link px-3.5 py-1.5 rounded-lg text-sm font-semibold text-gray-400 hover:text-white hover:bg-darkhover transition">
+                            Accueil
+                        </a>
+                        <a href="tierlist.html" class="nav-link px-3.5 py-1.5 rounded-lg text-sm font-semibold text-gray-400 hover:text-white hover:bg-darkhover transition">
+                            Tier List
+                        </a>
+                        <a href="bingo.html" class="nav-link px-3.5 py-1.5 rounded-lg text-sm font-semibold text-gray-400 hover:text-white hover:bg-darkhover transition">
+                            Bingo 2027
+                        </a>
+                        <a href="undercover.html" aria-current="page" class="nav-link active px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-indigo-600 text-white shadow transition">
+                            Undercover
+                        </a>
+                    </nav>
+                </div>
+
+                <!-- Actions en haut à droite -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <a href="https://discord.gg/WfQKPRQuMx" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-[#5865F2] hover:bg-[#4752C4] text-white text-xs sm:text-sm font-semibold shadow-lg shadow-[#5865F2]/25 hover:shadow-[#5865F2]/40 transition transform hover:-translate-y-0.5 flex items-center gap-1.5 shrink-0">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+                        </svg>
+                        <span>Rejoindre le Discord</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Navigation principale (Mobile) -->
+            <nav aria-label="Navigation mobile" class="md:hidden pb-2.5 flex items-center gap-1.5">
+                <a href="index.html" class="flex-1 text-center py-1.5 px-1 whitespace-nowrap rounded-lg text-xs font-semibold bg-darkbg/90 text-gray-400 hover:text-white border border-darkborder transition">
+                    Accueil
+                </a>
+                <a href="tierlist.html" class="flex-1 text-center py-1.5 px-1 whitespace-nowrap rounded-lg text-xs font-semibold bg-darkbg/90 text-gray-400 hover:text-white border border-darkborder transition">
+                    Tier List
+                </a>
+                <a href="bingo.html" class="flex-1 text-center py-1.5 px-1 whitespace-nowrap rounded-lg text-xs font-semibold bg-darkbg/90 text-gray-400 hover:text-white border border-darkborder transition">
+                    Bingo 2027
+                </a>
+                <a href="undercover.html" aria-current="page" class="flex-1 text-center py-1.5 px-1 whitespace-nowrap rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow transition">
+                    Undercover
+                </a>
+            </nav>
+        </div>
+    </header>
+    <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
+
+        <!-- Progression entre les étapes -->
+        <ol id="uc-steps" class="uc-steps mb-6" aria-label="Étapes de la partie">
+            <li>Préparation</li><li>Distribution</li><li>Débat</li><li>Révélation</li>
+        </ol>
+
+        <noscript><p class="uc-panel text-center">Ce jeu a besoin de JavaScript pour fonctionner.</p></noscript>
+
+        <!-- ===================== 1. PRÉPARATION ===================== -->
+        <section id="s-setup" class="uc-screen space-y-5" hidden>
+            <div class="text-center pb-2">
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/15 text-purple-300 border border-purple-500/30 mb-3">Un seul téléphone, une seule vérité</span>
+                <h1 class="text-4xl sm:text-6xl font-extrabold text-white tracking-tight" tabindex="-1">
+                    <span class="uc-spy" aria-hidden="true">🕵️</span> UNDER<span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">COVER</span>
+                </h1>
+                <p class="text-gray-400 text-sm sm:text-base mt-3 max-w-xl mx-auto">Tout le monde a le même mot… ou presque. Décrivez, bluffez et démasquez les imposteurs.</p>
+                <button type="button" data-rules class="uc-btn mt-4">📖 Règles du jeu</button>
+            </div>
+
+            <!-- A. Joueurs -->
+            <section class="uc-panel" aria-labelledby="h-players">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="uc-num">1</span>
+                    <h2 id="h-players" class="text-lg sm:text-xl font-extrabold text-white">Les joueurs</h2>
+                    <span id="player-count" class="ml-auto text-sm font-bold text-indigo-300"></span>
+                </div>
+                <form id="player-form" class="flex gap-2" novalidate>
+                    <input id="player-input" class="uc-input" type="text" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Prénom du joueur" aria-label="Prénom du joueur" aria-describedby="player-err">
+                    <button type="submit" class="uc-btn main shrink-0">Ajouter</button>
+                </form>
+                <p id="player-err" role="alert" class="text-sm text-rose-400 mt-2 empty:hidden"></p>
+                <div id="player-list" class="flex flex-wrap gap-2 mt-4"></div>
+                <p id="player-help" class="text-xs text-gray-500 mt-3"></p>
+            </section>
+
+            <!-- B. Thèmes -->
+            <section class="uc-panel" aria-labelledby="h-themes">
+                <div class="flex items-center gap-3 mb-1">
+                    <span class="uc-num">2</span>
+                    <h2 id="h-themes" class="text-lg sm:text-xl font-extrabold text-white">Les thèmes</h2>
+                </div>
+                <p class="text-sm text-gray-400 mb-4">Choisissez-en un ou plusieurs : leurs mots seront mélangés.</p>
+                <div id="theme-list" class="uc-themes"></div>
+                <div id="theme-error" class="text-center py-4" hidden>
+                    <p class="text-sm text-gray-300">Impossible de charger les thèmes. Vous pouvez réessayer, ou jouer avec vos propres mots.</p>
+                    <button id="theme-retry" type="button" class="uc-btn mt-3">Réessayer</button>
+                </div>
+                <div id="disclaimers" aria-live="polite"></div>
+            </section>
+
+            <!-- C. Mots personnalisés -->
+            <section class="uc-panel" aria-labelledby="h-custom">
+                <div class="flex items-center gap-3 mb-1">
+                    <span class="uc-num">3</span>
+                    <h2 id="h-custom" class="text-lg sm:text-xl font-extrabold text-white">Vos mots à vous</h2>
+                    <span class="ml-auto text-xs text-gray-500">Facultatif</span>
+                </div>
+                <p class="text-sm text-gray-400 mb-4">Utilisés pour cette partie seulement, jamais enregistrés en ligne.</p>
+                <form id="pair-form" class="grid grid-cols-2 sm:flex gap-2" novalidate>
+                    <input id="pair-a" class="uc-input" type="text" maxlength="60" autocomplete="off" placeholder="Lion" aria-label="Mot des civils">
+                    <input id="pair-b" class="uc-input" type="text" maxlength="60" autocomplete="off" placeholder="Chat" aria-label="Mot des undercover">
+                    <button type="submit" class="uc-btn main col-span-2 shrink-0">Ajouter la paire</button>
+                </form>
+                <p id="pair-err" role="alert" class="text-sm text-rose-400 mt-2 empty:hidden"></p>
+                <div class="flex flex-wrap items-center gap-3 mt-3">
+                    <button id="btn-import" type="button" class="uc-btn">📄 Importer un fichier .txt</button>
+                    <span class="text-xs text-gray-500">Un mot par ligne : deux lignes = une paire.</span>
+                    <input id="file-input" type="file" accept=".txt,text/plain" class="hidden" tabindex="-1" aria-hidden="true">
+                </div>
+                <div id="custom-box" class="mt-4" hidden>
+                    <div class="flex items-center justify-between mb-2">
+                        <span id="custom-count" class="text-sm font-bold text-indigo-300"></span>
+                        <button id="custom-clear" type="button" class="text-xs text-gray-400 hover:text-white underline py-2">Tout retirer</button>
+                    </div>
+                    <div id="custom-list" class="grid sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1"></div>
+                </div>
+            </section>
+
+            <!-- D. Mister White -->
+            <button id="mw-toggle" type="button" role="switch" aria-checked="false" class="uc-panel uc-mw w-full text-left flex items-center gap-4">
+                <span class="min-w-0 flex-1">
+                    <span class="block text-lg font-extrabold text-white">Mister White</span>
+                    <span id="mw-text" class="block text-sm text-gray-400 mt-1"></span>
+                </span>
+                <span class="uc-switch" aria-hidden="true"></span>
+            </button>
+
+            <!-- E. Récapitulatif -->
+            <section class="uc-panel" aria-labelledby="h-recap">
+                <h2 id="h-recap" class="text-lg sm:text-xl font-extrabold text-white mb-4">Prêts ?</h2>
+                <dl id="recap" class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm"></dl>
+                <p id="launch-why" class="text-sm text-amber-300 mt-4 empty:hidden" aria-live="polite"></p>
+                <button id="btn-launch" type="button" class="uc-btn main hero big btn-sheen w-full mt-5">🃏 Lancer la partie</button>
+            </section>
+        </section>
+
+        <!-- ===================== 2. DISTRIBUTION ===================== -->
+        <section id="s-deal" class="uc-screen uc-full" hidden>
+            <p id="deal-kicker" class="text-sm text-gray-400">Passez le téléphone à</p>
+            <h1 id="deal-name" class="uc-who mt-1" tabindex="-1"></h1>
+            <div class="uc-stage">
+                <div id="deal-deck" class="uc-deck" aria-hidden="true"></div>
+                <div id="deal-card" class="uc-card">
+                    <div class="uc-inner">
+                        <div class="uc-face front uc-back-art" aria-hidden="true"><span class="seal">🕵️</span></div>
+                        <div id="deal-rear" class="uc-face rear" aria-live="polite"></div>
+                    </div>
+                </div>
+            </div>
+            <button id="deal-action" type="button" class="uc-btn main hero big btn-sheen w-full max-w-xs"></button>
+            <div class="mt-5">
+                <div id="deal-dots" class="uc-dots" aria-hidden="true"></div>
+                <p id="deal-progress" class="text-xs font-bold text-gray-400 mt-2"></p>
+            </div>
+            <div class="flex gap-2 mt-4">
+                <button id="deal-prev" type="button" class="uc-btn">← Précédent</button>
+                <button type="button" data-quit class="uc-btn">Abandonner</button>
+            </div>
+        </section>
+
+        <section id="s-ready" class="uc-screen uc-full" hidden>
+            <div id="ready-ring" class="uc-ring" aria-hidden="true"></div>
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-white leading-tight" tabindex="-1">Tout le monde a découvert son rôle !</h1>
+            <p class="text-gray-400 mt-3 max-w-sm">Posez le téléphone au milieu de la table. À partir de maintenant, méfiez-vous de tout le monde.</p>
+            <button id="btn-start" type="button" class="uc-btn main hero big btn-sheen w-full max-w-xs mt-7">Commencer la partie</button>
+            <button type="button" data-quit class="uc-btn mt-3">Abandonner</button>
+        </section>
+
+        <!-- ===================== DÉBAT ===================== -->
+        <section id="s-play" class="uc-screen" hidden>
+            <div class="text-center">
+                <p class="text-sm text-gray-400">Le premier à parler est</p>
+                <h1 id="play-first" class="uc-who pop mt-1" tabindex="-1"></h1>
+                <p id="play-mix" class="text-sm text-indigo-300 font-semibold mt-3"></p>
+            </div>
+            <div class="uc-panel mt-6">
+                <h2 class="font-extrabold text-white mb-3">Ordre de parole</h2>
+                <ol id="play-order" class="uc-order grid grid-cols-2 sm:grid-cols-3 gap-2"></ol>
+                <p class="text-sm text-gray-400 mt-4">Chacun décrit son mot en un mot ou une courte phrase. Débattez, votez, éliminez, puis reprenez le téléphone pour la révélation.</p>
+            </div>
+            <button id="btn-vote" type="button" class="uc-btn main hero big btn-sheen w-full mt-6">🎯 Désigner les imposteurs</button>
+            <div class="flex justify-center gap-2 mt-3">
+                <button type="button" data-rules class="uc-btn">📖 Règles</button>
+                <button type="button" data-quit class="uc-btn">Abandonner</button>
+            </div>
+        </section>
+
+        <!-- ===================== 3. RÉVÉLATION ===================== -->
+        <section id="s-vote" class="uc-screen" hidden>
+            <div class="text-center mb-6">
+                <h1 class="text-3xl sm:text-5xl font-extrabold text-white" tabindex="-1">Qui sont les imposteurs ?</h1>
+                <p id="vote-hint" class="text-gray-400 text-sm mt-3"></p>
+            </div>
+            <div id="vote-grid" class="uc-grid"></div>
+            <button id="btn-reveal" type="button" class="uc-btn main hero big btn-sheen w-full mt-6">Révéler les rôles</button>
+            <div class="flex justify-center mt-3"><button id="vote-back" type="button" class="uc-btn">← Retour au débat</button></div>
+        </section>
+
+        <section id="s-results" class="uc-screen" hidden>
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-white text-center mb-6" tabindex="-1">Les masques tombent</h1>
+            <div id="res-top" class="mb-6" aria-live="polite"></div>
+            <div id="res-grid" class="uc-grid"></div>
+            <div id="res-summary" class="uc-panel mt-6" hidden></div>
+            <div id="res-actions" class="grid sm:grid-cols-3 gap-3 mt-6" hidden>
+                <button id="btn-replay" type="button" class="uc-btn main hero big btn-sheen">🔄 Rejouer</button>
+                <button id="btn-new" type="button" class="uc-btn big">Nouvelle partie</button>
+                <a id="btn-home" href="index.html" class="uc-btn big">Retour à l'accueil</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Transition de lancement -->
+    <div id="uc-wipe" hidden aria-hidden="true">
+        <div class="uc-shuffle"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i></div>
+        <p class="text-white font-extrabold text-xl">On mélange les cartes…</p>
+    </div>
+
+    <!-- Fenêtre de confirmation -->
+    <dialog id="dlg-confirm" class="uc-dialog" aria-labelledby="dlg-title">
+        <h2 id="dlg-title" class="text-lg font-extrabold text-white"></h2>
+        <p id="dlg-text" class="text-sm text-gray-300 mt-2"></p>
+        <form method="dialog" class="flex flex-wrap justify-end gap-2 mt-5">
+            <button value="no" class="uc-btn">Annuler</button>
+            <button id="dlg-ok" value="yes" class="uc-btn main"></button>
+        </form>
+    </dialog>
+
+    <!-- Prévisualisation d'un import -->
+    <dialog id="dlg-import" class="uc-dialog" aria-labelledby="imp-title">
+        <h2 id="imp-title" class="text-lg font-extrabold text-white"></h2>
+        <div id="imp-warn" class="space-y-2 mt-3 empty:hidden"></div>
+        <div id="imp-list" class="space-y-2 mt-3 max-h-[45vh] overflow-y-auto pr-1"></div>
+        <form method="dialog" class="flex flex-wrap justify-end gap-2 mt-5">
+            <button value="no" class="uc-btn">Annuler</button>
+            <button id="imp-ok" value="yes" class="uc-btn main"></button>
+        </form>
+    </dialog>
+
+    <!-- Règles -->
+    <dialog id="dlg-rules" class="uc-dialog" aria-labelledby="rules-title">
+        <h2 id="rules-title" class="text-xl font-extrabold text-white">Règles du jeu</h2>
+        <ul class="space-y-3 mt-4 text-sm leading-relaxed">
+            <li><b class="text-blue-300">🙂 Civils :</b> ils ont tous le même mot et cherchent les imposteurs.</li>
+            <li><b class="text-rose-300">🕵️ Undercover :</b> ils ont un mot proche, mais différent. À eux de se fondre dans la masse.</li>
+            <li><b class="text-slate-200">🎩 Mister White :</b> il n'a aucun mot. Il écoute, il bluffe et tente de deviner le mot des civils. Il ne parle jamais en premier.</li>
+        </ul>
+        <ol class="list-decimal pl-5 space-y-2 mt-4 text-sm text-gray-300 leading-relaxed">
+            <li>Le téléphone circule : chacun découvre sa carte en secret.</li>
+            <li>À tour de rôle, décrivez votre mot sans trop en dire.</li>
+            <li>Débattez et votez pour éliminer les suspects.</li>
+            <li>Reprenez le téléphone, désignez les imposteurs et révélez les rôles.</li>
+        </ol>
+        <p class="text-sm text-gray-300 mt-4"><b class="text-white">Victoire :</b> les civils gagnent s'ils désignent tous les imposteurs sans accuser d'innocent. Sinon, les imposteurs gagnent. Et si Mister White devine le mot des civils, il rafle la mise !</p>
+        <form method="dialog" class="mt-5"><button class="uc-btn main w-full">Compris</button></form>
+    </dialog>
+
+    <!-- Notifications -->
+    <div id="toasts" class="fixed top-4 right-3 z-[90] flex flex-col gap-2 w-[min(92vw,360px)] pointer-events-none" role="status"></div>
+
+    <!-- Supabase + scripts de la page (bingo-config.js contient l'adresse et la clé publique du projet) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="bingo-config.js"></script>
+    <script src="undercover.js"></script>
+
+</body>
+</html>

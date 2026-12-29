@@ -54,7 +54,7 @@
                     </a>
 
                     <!-- Navigation principale (Desktop) -->
-                    <nav aria-label="Navigation principale" class="hidden sm:flex items-center gap-1.5 bg-darkbg/90 p-1 rounded-xl border border-darkborder">
+                    <nav aria-label="Navigation principale" class="hidden md:flex items-center gap-1.5 bg-darkbg/90 p-1 rounded-xl border border-darkborder">
                         <a href="index.html" aria-current="page" class="nav-link active px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-indigo-600 text-white shadow transition">
                             Accueil
                         </a>
@@ -63,6 +63,9 @@
                         </a>
                         <a href="bingo.html" class="nav-link px-3.5 py-1.5 rounded-lg text-sm font-semibold text-gray-400 hover:text-white hover:bg-darkhover transition">
                             Bingo 2027
+                        </a>
+                        <a href="undercover.html" class="nav-link px-3.5 py-1.5 rounded-lg text-sm font-semibold text-gray-400 hover:text-white hover:bg-darkhover transition">
+                            Undercover
                         </a>
                     </nav>
                 </div>
@@ -79,15 +82,18 @@
             </div>
 
             <!-- Navigation principale (Mobile) -->
-            <nav aria-label="Navigation mobile" class="sm:hidden pb-2.5 flex items-center gap-1.5">
-                <a href="index.html" aria-current="page" class="flex-1 text-center py-1.5 px-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow transition">
+            <nav aria-label="Navigation mobile" class="md:hidden pb-2.5 flex items-center gap-1.5">
+                <a href="index.html" aria-current="page" class="flex-1 text-center py-1.5 px-1 whitespace-nowrap rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow transition">
                     Accueil
                 </a>
-                <a href="tierlist.html" class="flex-1 text-center py-1.5 px-2 rounded-lg text-xs font-semibold bg-darkbg/90 text-gray-400 hover:text-white border border-darkborder transition">
+                <a href="tierlist.html" class="flex-1 text-center py-1.5 px-1 whitespace-nowrap rounded-lg text-xs font-semibold bg-darkbg/90 text-gray-400 hover:text-white border border-darkborder transition">
                     Tier List
                 </a>
-                <a href="bingo.html" class="flex-1 text-center py-1.5 px-2 rounded-lg text-xs font-semibold bg-darkbg/90 text-gray-400 hover:text-white border border-darkborder transition">
+                <a href="bingo.html" class="flex-1 text-center py-1.5 px-1 whitespace-nowrap rounded-lg text-xs font-semibold bg-darkbg/90 text-gray-400 hover:text-white border border-darkborder transition">
                     Bingo 2027
+                </a>
+                <a href="undercover.html" class="flex-1 text-center py-1.5 px-1 whitespace-nowrap rounded-lg text-xs font-semibold bg-darkbg/90 text-gray-400 hover:text-white border border-darkborder transition">
+                    Undercover
                 </a>
             </nav>
         </div>
@@ -114,7 +120,7 @@
             </p>
         </section>
 
-        <!-- Grille des deux cartes interactives -->
+        <!-- Grille des cartes interactives -->
         <section aria-label="Applications disponibles" class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
             <!-- Carte 1 : Tier GueuseList Maker -->
@@ -194,6 +200,45 @@
                     <span class="text-xs text-gray-400 group-hover:text-gray-300 transition">Participer au bingo</span>
                     <span class="px-4 py-2 rounded-xl bg-darkhover group-hover:bg-purple-600/25 text-purple-300 border border-purple-500/35 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
                         <span>Accéder au Bingo</span>
+                        <svg class="w-4 h-4 transform group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                        </svg>
+                    </span>
+                </div>
+            </a>
+
+            <!-- Carte 3 : Undercover -->
+            <a href="undercover.html" class="portal-card fade-up md:col-span-2 group relative bg-darkcard border border-darkborder hover:border-pink-500/60 rounded-2xl p-6 sm:p-7 shadow-xl flex flex-col justify-between overflow-hidden" style="--delay: 240ms">
+                <div class="pointer-events-none absolute -right-12 -top-12 w-40 h-40 rounded-full bg-pink-600/10 blur-2xl group-hover:bg-pink-500/20 transition duration-300"></div>
+
+                <div>
+                    <div class="flex items-center justify-between gap-3 mb-5">
+                        <div class="w-12 h-12 rounded-2xl bg-pink-500/15 border border-pink-500/35 text-2xl flex items-center justify-center shadow-lg shadow-pink-500/10 group-hover:scale-105 group-hover:bg-pink-500/25 transition duration-300" aria-hidden="true">🕵️</div>
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                            Disponible
+                        </span>
+                    </div>
+
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight group-hover:text-pink-300 transition">
+                        Under<span class="text-pink-400">cover</span>
+                    </h2>
+
+                    <p class="text-sm text-gray-400 mt-2.5 leading-relaxed">
+                        Faites tourner le téléphone, découvrez votre mot en secret et démasquez les imposteurs autour de la table. Plusieurs thèmes à mélanger, dont celui de la Gueuse.
+                    </p>
+
+                    <div class="flex flex-wrap gap-2 mt-4">
+                        <span class="px-2.5 py-1 rounded-lg bg-darkbg border border-darkborder text-[11px] font-medium text-gray-300">Un seul téléphone</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-darkbg border border-darkborder text-[11px] font-medium text-gray-300">Dès 3 joueurs</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-darkbg border border-darkborder text-[11px] font-medium text-gray-300">Mister White</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-darkbg border border-darkborder text-[11px] font-medium text-gray-300">Mots personnalisés</span>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-darkborder/80 flex items-center justify-between">
+                    <span class="text-xs text-gray-400 group-hover:text-gray-300 transition">Réunir les suspects</span>
+                    <span class="px-4 py-2 rounded-xl bg-darkhover group-hover:bg-pink-600/25 text-pink-300 border border-pink-500/35 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                        <span>Jouer à Undercover</span>
                         <svg class="w-4 h-4 transform group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                         </svg>

@@ -299,6 +299,13 @@ input[type="color"]::-webkit-color-swatch {
 }
 .logo-badge:hover { animation: logoWiggle 0.6s ease-in-out; }
 
+/* Tier List en cours : menu resserré pour laisser la place aux boutons d'action */
+header:has(#header-actions:not(.hidden)) .nav-link { padding-left: 7px; padding-right: 7px; }
+@media (max-width: 1150px) {
+    header:has(#header-actions:not(.hidden)) .nav-link { padding-left: 4px; padding-right: 4px; }
+    header:has(#header-actions:not(.hidden)) nav { gap: 2px; }
+}
+
 /* Cartes interactives du portail (accueil) */
 .portal-card {
     transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
