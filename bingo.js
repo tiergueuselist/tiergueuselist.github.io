@@ -100,7 +100,7 @@
     }
 
     // Aides d'état par case
-    const cellAvail = (c) => { const i = state.info.get(c.id); return !i.pendingCell && (c.repeatable || i.count === 0); };
+    const cellAvail = (c) => { const i = state.info.get(c.id); return !c.done_2026 && !i.pendingCell && (c.repeatable || i.count === 0); };
     const bonusAvail = (c) => { const i = state.info.get(c.id); return !!c.bonus_label && !i.pendingBonus && !i.bonusDone; };
     const isDone = (c) => !c.repeatable && state.info.get(c.id).count > 0;
     const pointsLabel = (c) => c.year === 2026 ? 1 : DIFF_POINTS[c.difficulty];
@@ -110,8 +110,8 @@
         const el = document.createElement('button');
         el.type = 'button';
         el.dataset.id = c.id;
-        el.className = `bcell diff-${c.difficulty}${c.year === 2026 ? ' cell-2026' : ''}`;
-        el.style.setProperty('--d', `${index * STAGGER_MS}ms`);
+        el.className = `bcell diff-${c.difficulty}${c.year === 2026 ? ' cell-2026' : ''}${c.done_2026 ? ' was-done' : ''}`;
+        el.style.setProperty('--d', `${index * (c.year === 2026 ? 18 : STAGGER_MS)}ms`);
         el.innerHTML = `
             <span class="bcell-inner">
                 <span class="bcell-face bcell-front">
@@ -139,7 +139,7 @@
         const start = performance.now();
 
         [...c27, ...c26].forEach((c, i) => {
-            const el = buildCell(c, i);
+            const el = buildCell(c, c.year === 2026 ? i - c27.length : i);
             (c.year === 2026 ? g26 : g27).appendChild(el);
             // Animation PUREMENT visuelle : apparition, puis retournement si validée.
             el._flipAt = start + i * STAGGER_MS + FLIP_AFTER_MS;
@@ -180,13 +180,15 @@
             else if (refused) chip = '<span class="chip chip-refused">✕<span class="chip-txt"> Refusée</span></span>';
             else if (c.repeatable && i.count > 0) chip = `<span class="chip chip-done">✓ ×${i.count}</span>`;
             else if (i.bonusDone) chip = '<span class="chip chip-done">★<span class="chip-txt"> Bonus</span></span>';
-            if (c.year === 2026 && !chip) chip = '<span class="chip chip-year">2026</span>';
+            if (c.done_2026) chip = '<span class="chip">✓<span class="chip-txt"> Faite en 2026</span></span>';
             el.querySelector('.state-chip').innerHTML = chip;
             el.querySelector('.back-pts').textContent = i.earned ? `+${i.earned} pts` : '';
 
             el.setAttribute('aria-pressed', state.selection.has(c.id));
-            el.setAttribute('aria-label', `${c.label}${done ? ' — validée' : pending ? ' — en attente' : ''}`);
+            el.setAttribute('aria-label', `${c.label}${c.done_2026 ? ' — déjà réalisée en 2026' : done ? ' — validée' : pending ? ' — en attente' : ''}`);
         }
+        const left = state.cells.filter((c) => c.year === 2026 && !c.done_2026 && !isDone(c)).length;
+        $('#left-2026').textContent = left ? `${left} case${left > 1 ? 's' : ''} encore réalisable${left > 1 ? 's' : ''} · 1 point chacune` : 'Toutes les cases ont été réalisées';
     }
 
     // ---------- Sélection & propositions ----------
@@ -201,7 +203,7 @@
         const i = state.info.get(c.id);
         if (!cellAvail(c) && !bonusAvail(c)) {
             // On rappelle l'intitulé complet : il est écrit très petit sur téléphone
-            toast(`${i.pendingCell || i.pendingBonus ? 'Proposition déjà en attente' : 'Case déjà validée'} : « ${c.label} »`, 'warn');
+            toast(`${c.done_2026 ? 'Case déjà réalisée en 2026' : i.pendingCell || i.pendingBonus ? 'Proposition déjà en attente' : 'Case déjà validée'} : « ${c.label} »`, 'warn');
             return;
         }
         // Le visiteur retente : on efface l'état "refusée" chez lui

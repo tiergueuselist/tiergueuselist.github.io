@@ -28,6 +28,9 @@ create table if not exists bingo_cells (
   bonus_points int  not null default 2
 );
 
+-- Case du Bingo 2026 déjà réalisée en 2026 : affichée, mais plus proposable
+alter table bingo_cells add column if not exists done_2026 boolean not null default false;
+
 create table if not exists bingo_proposals (
   id         uuid primary key default gen_random_uuid(),
   kind       text not null check (kind in ('cell','bonus','extra')),
@@ -159,7 +162,7 @@ begin
 
       elsif v_kind in ('cell','bonus') then
         select * into c from bingo_cells where id = v_cell;
-        if not found then skipped := skipped + 1; continue; end if;
+        if not found or c.done_2026 then skipped := skipped + 1; continue; end if;
 
         if v_kind = 'cell' then
           if not c.repeatable and exists (select 1 from bingo_events where kind = 'cell' and cell_id = c.id) then
@@ -362,4 +365,40 @@ insert into bingo_cells (id, year, pos, label, difficulty, repeatable, bonus_lab
  (23, 2027, 23, $q$MLP ou Mélanchon 2027$q$, 'medium', false, null),
  (24, 2027, 24, $q$Alexis vient à 3 call de la Gueuse d'affilié (Avec au moins 2 personnes + lui) (+5 points par call d'affilié)$q$, 'easy', true, null),
  (25, 2027, 25, $q$Sebastien fait un compliment à Nathan Abbest (et le pense)$q$, 'hard', false, 'S''il demute')
+on conflict (id) do nothing;
+
+-- ============================ GRILLE 2026 ============================
+-- Bingo de l'année dernière (6 lignes de 5). Chaque case vaut 1 point.
+-- done_2026 = true : déjà réalisée en 2026, plus de point à gagner.
+insert into bingo_cells (id, year, pos, label, difficulty, done_2026) values
+ (201, 2026,  1, $q$Sebastien demute Nathan Sus$q$, 'easy', false),
+ (202, 2026,  2, $q$Amine vient à un call IRL (hors de chez lui)$q$, 'easy', true),
+ (203, 2026,  3, $q$Nathan vient à un call IRL (hors de chez lui)$q$, 'easy', true),
+ (204, 2026,  4, $q$Nathan Sus n'insulte pas Sebastien$q$, 'easy', false),
+ (205, 2026,  5, $q$Call IRL avec toute la Gueuse en dehors du barbecue de Nathan$q$, 'easy', true),
+ (206, 2026,  6, $q$Gab ban quelqu'un$q$, 'easy', true),
+ (207, 2026,  7, $q$Amine donne la couronne$q$, 'easy', false),
+ (208, 2026,  8, $q$Alexis arrête de sha3el définitivement$q$, 'easy', false),
+ (209, 2026,  9, $q$Keliora trouve une meuf$q$, 'easy', false),
+ (210, 2026, 10, $q$Lucas Machot se fait attraper par une meuf IRL$q$, 'easy', false),
+ (211, 2026, 11, $q$Nathan arrête définitivement la monster$q$, 'easy', false),
+ (212, 2026, 12, $q$Gagner / Participer à un clash sans prise de tête$q$, 'easy', true),
+ (213, 2026, 13, $q$VDJ mute quelqu'un$q$, 'easy', true),
+ (214, 2026, 14, $q$Zla redevient actif$q$, 'easy', false),
+ (215, 2026, 15, $q$Amine démissionne de la mairie$q$, 'easy', false),
+ (216, 2026, 16, $q$Call camping proposé ET réalisé$q$, 'easy', false),
+ (217, 2026, 17, $q$Gab abandonne le marathon marvel (films et séries)$q$, 'easy', true),
+ (218, 2026, 18, $q$Retour call HOI OU Nathan rejoint HOI$q$, 'easy', true),
+ (219, 2026, 19, $q$Julien arrête la salle$q$, 'easy', true),
+ (220, 2026, 20, $q$VDJ VA A L'ARMÉE$q$, 'easy', false),
+ (221, 2026, 21, $q$Sebastien reconnait être nul à un jeu vidéo$q$, 'easy', true),
+ (222, 2026, 22, $q$Un membre de la Gueuse insulte Imu Sama ou la mif de Imu Sama$q$, 'easy', true),
+ (223, 2026, 23, $q$VDJ reconnait avoir tort sur un sujet peu importe lequel$q$, 'easy', true),
+ (224, 2026, 24, $q$Amine quitte le foyer familial$q$, 'easy', false),
+ (225, 2026, 25, $q$Un membre quitte définitivement la Gueuse$q$, 'easy', false),
+ (226, 2026, 26, $q$La Gueuse active joue TOUS à un jeu ENSEMBLE$q$, 'easy', false),
+ (227, 2026, 27, $q$Une meuf sha3el la Gueuse$q$, 'easy', false),
+ (228, 2026, 28, $q$Alexis va en GAV$q$, 'easy', false),
+ (229, 2026, 29, $q$Keliora vient à un call IRL$q$, 'easy', false),
+ (230, 2026, 30, $q$On est invité à une soirée pour le nouvel an 2026$q$, 'easy', false)
 on conflict (id) do nothing;

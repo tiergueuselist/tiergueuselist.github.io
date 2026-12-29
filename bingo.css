@@ -223,17 +223,19 @@
 .bcell.is-locked { cursor: not-allowed; }
 .bcell.is-locked:not(.is-pending):not(.is-flipped) { cursor: default; }
 
-/* Cases du Bingo 2026 : liseré doré + rayures, bien distinctes de 2027 */
-.bcell.cell-2026 { --tone: 251, 191, 36; aspect-ratio: auto; }
+/* Bingo 2026 : cases grises, sans difficulté. Foncées = déjà réalisées en 2026 */
+.bcell.cell-2026 { --tone: 156, 163, 175; aspect-ratio: auto; }
 @media (min-width: 900px) { .bcell.cell-2026 { min-height: 120px; } }
-.bcell.cell-2026 .bcell-front {
-    background:
-        repeating-linear-gradient(135deg, rgba(251, 191, 36, 0.09) 0 10px, transparent 10px 20px),
-        linear-gradient(155deg, rgba(139, 92, 246, 0.25), rgba(139, 92, 246, 0.08)),
-        #181b21;
-    border: 1px dashed rgba(251, 191, 36, 0.75);
-}
-.chip-year { background: rgba(251, 191, 36, 0.92); border-color: #fde68a; color: #422006; }
+.bcell.cell-2026 .bcell-front { background: linear-gradient(155deg, #596273, #414957); }
+.bcell.cell-2026.was-done .bcell-front { background: #14171c; border-color: #262b34; box-shadow: none; }
+.bcell.cell-2026.was-done .bcell-text { color: #7d8593; }
+.bcell.cell-2026.was-done .chip { background: #1f242c; border-color: #2f3540; color: #8b93a1; }
+.bcell.was-done:hover { transform: none; }
+.old-bingo summary { list-style: none; }
+.old-bingo summary::-webkit-details-marker { display: none; }
+.old-bingo summary:focus-visible { outline: 2px solid #818cf8; outline-offset: 2px; }
+.old-arrow { transition: transform 0.3s ease; }
+.old-bingo[open] .old-arrow { transform: rotate(180deg); }
 
 /* Petits écrans : la grille 5 × 5 est conservée, les cases sont compactées
    (le texte complet s'affiche en grand dès qu'on touche une case) */

@@ -31,7 +31,7 @@
     </script>
 
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="bingo.css?v=2">
+    <link rel="stylesheet" href="bingo.css?v=3">
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
 
@@ -157,17 +157,22 @@
             <span class="flex items-center gap-1.5"><i class="legend-dot" style="background:#2a2e37;border:1px solid #4b5563"></i>Validée</span>
             <span class="flex items-center gap-1.5"><i class="legend-dot" style="background:transparent;border:2px dashed #ef4444"></i>Refusée (visible par vous seul)</span>
             <span class="flex items-center gap-1.5"><i class="legend-dot" style="background:transparent;border:2px solid #34d399"></i>Répétable déjà réalisée</span>
-            <span class="flex items-center gap-1.5"><i class="legend-dot" style="background:transparent;border:1px dashed #fbbf24"></i>Case 2026</span>
         </section>
 
-        <!-- Cases reportées du Bingo 2026 -->
-        <section id="section-2026" class="hidden mt-10">
-            <h2 class="text-lg sm:text-xl font-extrabold text-white mb-1 flex items-center gap-2">
-                <span class="chip chip-year">2026</span> Cases reportées du Bingo 2026
-            </h2>
-            <p class="text-sm text-gray-400 mb-4">Chaque case du Bingo 2026 réalisée rapporte +1 point.</p>
-            <div id="grid-2026" class="bingo-grid"></div>
-        </section>
+        <!-- Bingo de l'année dernière (encart à dérouler) -->
+        <details id="section-2026" class="old-bingo hidden mt-10 bg-darkcard border border-darkborder rounded-2xl shadow-xl">
+            <summary class="flex items-center gap-3 p-4 sm:p-5 cursor-pointer rounded-2xl">
+                <span class="min-w-0 flex-1">
+                    <span role="heading" aria-level="2" class="block text-lg sm:text-xl font-extrabold text-white">Bingo 2026</span>
+                    <span id="left-2026" class="block text-sm text-gray-400 mt-0.5"></span>
+                </span>
+                <svg class="old-arrow w-6 h-6 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 9l6 6 6-6"/></svg>
+            </summary>
+            <div class="px-2 pb-3 sm:px-5 sm:pb-5">
+                <p class="text-sm text-gray-400 mb-4 px-1">Les cases claires peuvent encore être réalisées cette année : touchez-les pour proposer leur validation. Les cases foncées ont déjà été réalisées en 2026.</p>
+                <div id="grid-2026" class="bingo-grid" role="group" aria-label="Cases du Bingo 2026"></div>
+            </div>
+        </details>
 
         <!-- Actions supplémentaires -->
         <section class="mt-10 bg-darkcard border border-darkborder rounded-2xl p-5 sm:p-6 shadow-xl">
@@ -252,8 +257,8 @@
     <!-- Supabase + scripts de la page -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="bingo-config.js"></script>
-    <script src="bingo.js?v=2"></script>
-    <script src="bingo-admin.js?v=2"></script>
+    <script src="bingo.js?v=3"></script>
+    <script src="bingo-admin.js?v=3"></script>
 
 </body>
 </html>

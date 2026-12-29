@@ -206,7 +206,7 @@
             </form>
             ${cells.length ? cells.map((c) => `
                 <div class="bg-darkbg border border-dashed border-amber-400/50 rounded-xl p-3 mb-2 flex items-center justify-between gap-3">
-                    <span class="text-sm text-gray-100">${esc(c.label)}</span>
+                    <span class="text-sm ${c.done_2026 ? 'text-gray-500' : 'text-gray-100'}">${esc(c.label)}${c.done_2026 ? ' <span class="text-[11px]">(faite en 2026)</span>' : ''}</span>
                     <button type="button" data-del2026="${c.id}" class="text-xs text-gray-400 hover:text-rose-300 underline shrink-0">Supprimer</button>
                 </div>`).join('') : empty('Aucune case 2026 pour le moment.')}`;
     }
