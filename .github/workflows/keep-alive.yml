@@ -1,0 +1,39 @@
+# Lit chaque jour la table factice "keep_alive" pour que Supabase ne mette pas
+# le projet en pause après 7 jours d'inactivité.
+# Prérequis : avoir exécuté supabase-keep-alive.sql dans Supabase.
+name: Supabase keep alive
+
+on:
+  schedule:
+    - cron: '23 5 * * *'   # tous les jours à 5h23 UTC
+  workflow_dispatch:        # bouton "Run workflow" pour lancer à la main
+
+permissions:
+  actions: write            # uniquement pour l'étape de réactivation ci-dessous
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping Supabase
+        env:
+          # Mêmes valeurs que bingo-config.js (clé publique par conception).
+          # Ne jamais mettre ici la clé secrète / service_role.
+          SUPABASE_URL: https://opdmwwmptfqrmexgmlrm.supabase.co
+          SUPABASE_ANON_KEY: sb_publishable_LFrTBsMEeFE_uwAPEHVAHg_aOGyDBNo
+        run: |
+          reponse=$(curl -sS --fail-with-body --max-time 30 --retry 3 --retry-all-errors \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            "$SUPABASE_URL/rest/v1/keep_alive?select=id") || {
+              echo "::error::Ping échoué : $reponse"; exit 1; }
+          echo "Réponse : $reponse"
+          [ "$reponse" = '[{"id":1}]' ] || { echo "::error::Réponse inattendue"; exit 1; }
+
+      # GitHub désactive les tâches planifiées d'un dépôt public après 60 jours
+      # sans activité : on redemande l'activation à chaque passage.
+      - name: Garder ce workflow actif
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/keep-alive.yml/enable"
