@@ -304,7 +304,16 @@ header:has(#header-actions:not(.hidden)) .nav-link { padding-left: 7px; padding-
 @media (max-width: 1150px) {
     header:has(#header-actions:not(.hidden)) .nav-link { padding-left: 4px; padding-right: 4px; }
     header:has(#header-actions:not(.hidden)) nav { gap: 2px; }
+    /* bouton Discord réduit à son icône (le texte reste lu par les lecteurs d'écran) */
+    header:has(#header-actions:not(.hidden)) a[href*="discord"] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
+
+/* Menu mobile : cinq onglets doivent tenir sur un petit téléphone */
+@media (max-width: 440px) {
+    nav[aria-label="Navigation mobile"] { gap: 4px; }
+    nav[aria-label="Navigation mobile"] a { flex: 1 1 auto; padding-left: 2px; padding-right: 2px; font-size: 11px; }
+}
+@media (max-width: 350px) { nav[aria-label="Navigation mobile"] a { font-size: 9.5px; } }
 
 /* Cartes interactives du portail (accueil) */
 .portal-card {
