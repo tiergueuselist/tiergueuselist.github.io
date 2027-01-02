@@ -558,14 +558,12 @@
 
     async function openCard() {
         if (dealState !== 'closed') return;
-        const my = ++flow, p = game.cards[game.idx], role = ROLES[p.role];
+        const my = ++flow, p = game.cards[game.idx];
         setAction('busy');
-        rear.className = `uc-face rear role-${p.role}`;
+        // Le rôle reste secret : même apparence pour tous, seul le mot est affiché
+        rear.className = 'uc-face rear role-secret';
         rear.replaceChildren(
-            h('span', { class: 'ico', 'aria-hidden': 'true' }, role.ico),
-            h('span', { class: 'role' }, role.name),
-            h('span', { class: `word${(p.word || '').length > 22 ? ' long' : ''}` }, p.word || 'Aucun mot'),
-            h('span', { class: 'tip' }, role.tip)
+            h('span', { class: `word${(p.word || '').length > 22 ? ' long' : ''}` }, p.word || 'Aucun mot')
         );
         card.className = 'uc-card is-open';
         await wait(800);
